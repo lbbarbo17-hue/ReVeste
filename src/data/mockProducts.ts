@@ -10,7 +10,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 180,
     originalPrice: 390,
     size: 'M',
-    condition: 'Perfeito Estado',
+    condition: 'Perfeito estado',
     colorName: 'Marrom Caramelo',
     colorHex: '#6F4E37',
     brand: 'Curadoria 90s',
@@ -41,7 +41,7 @@ export const MOCK_PRODUCTS: Product[] = [
       verified: true
     },
     styleVibe: 'Alfaiataria Chic',
-    isAvailable: true
+    isAvailable: true,
   },
   {
     id: 'rev-02',
@@ -52,7 +52,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 285,
     originalPrice: 520,
     size: 'G',
-    condition: 'Vintage',
+    condition: 'Perfeito estado',
     colorName: 'Azul Jeans',
     colorHex: '#3b82f6',
     brand: "Levi's Vintage",
@@ -95,7 +95,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 85,
     originalPrice: 240,
     size: 'Único',
-    condition: 'Perfeito Estado',
+    condition: 'Perfeito estado',
     colorName: 'Creme & Caramelo',
     colorHex: '#C49A6C',
     brand: 'Artesanal Nordeste',
@@ -133,7 +133,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 110,
     originalPrice: 260,
     size: 'M',
-    condition: 'Novo com Etiqueta',
+    condition: 'Novo com etiqueta',
     colorName: 'Rosa Suave',
     colorHex: '#f472b6',
     brand: 'Cotton Basic',
@@ -173,7 +173,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 195,
     originalPrice: 780,
     size: 'M',
-    condition: 'Perfeito Estado',
+    condition: 'Perfeito estado',
     colorName: 'Bege Areia',
     colorHex: '#D2B48C',
     brand: 'Burberrys Vintage',
@@ -203,7 +203,9 @@ export const MOCK_PRODUCTS: Product[] = [
       verified: true
     },
     styleVibe: 'Alfaiataria Chic',
-    isAvailable: true
+    isAvailable: true,
+    reservedByOther: true,
+    otherReservationSeconds: 899,
   },
   {
     id: 'rev-06',
@@ -214,7 +216,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 55,
     originalPrice: 140,
     size: 'P',
-    condition: 'Gentilmente Usado',
+    condition: 'Gentilmente usado',
     colorName: 'Amarelo Mostarda',
     colorHex: '#eab308',
     brand: 'Osklen Vintage',
@@ -254,7 +256,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 105,
     originalPrice: 320,
     size: 'G',
-    condition: 'Perfeito Estado',
+    condition: 'Perfeito estado',
     colorName: 'Cinza Mescla',
     colorHex: '#9ca3af',
     brand: 'Linho & Fio',
@@ -294,7 +296,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 59,
     originalPrice: 190,
     size: 'Único',
-    condition: 'Novo com Etiqueta',
+    condition: 'Novo com etiqueta',
     colorName: 'Preto & Bronze',
     colorHex: '#18181b',
     brand: 'RetroFrame Studio',
@@ -330,7 +332,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 230,
     originalPrice: 650,
     size: 'M',
-    condition: 'Vintage',
+    condition: 'Perfeito estado',
     colorName: 'Floral Multicolor',
     colorHex: '#8FA893',
     brand: 'Ateliê Tapeçaria 80s',
@@ -370,12 +372,12 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 199,
     originalPrice: 480,
     size: '40',
-    condition: 'Perfeito Estado',
+    condition: 'Perfeito estado',
     colorName: 'Bege & Fendi',
     colorHex: '#F0EBE0',
     brand: 'New Balance Heritage',
     badge: 'Peça Única',
-    image: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80',
     description: 'Tênis clássico em camurça genuína com solado tratorado antiderrapante. Higienizado e impermeabilizado com cera natural.',
     composition: 'Camurça Natural e Borracha Vulcanizada',
     measurements: {
@@ -406,7 +408,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 85,
     originalPrice: 280,
     size: 'P',
-    condition: 'Perfeito Estado',
+    condition: 'Perfeito estado',
     colorName: 'Terracota Floral',
     colorHex: '#C96A4B',
     brand: 'Farm Rio Desapego',
@@ -446,7 +448,7 @@ export const MOCK_PRODUCTS: Product[] = [
     price: 129,
     originalPrice: 340,
     size: 'M',
-    condition: 'Gentilmente Usado',
+    condition: 'Gentilmente usado',
     colorName: 'Creme Natural',
     colorHex: '#FAF7F0',
     brand: 'Linho Puro Ateliê',
@@ -476,29 +478,157 @@ export const MOCK_PRODUCTS: Product[] = [
     },
     styleVibe: 'Minimalista & Linho',
     isAvailable: true
+  },
+  {
+    id: 'rev-13',
+    sku: 'REV-2026-SKT-13',
+    name: 'Saia Midi Plissada Seda Champagne',
+    category: 'Vestidos & Saias',
+    categoryKey: 'dresses',
+    price: 145,
+    originalPrice: 360,
+    size: 'P',
+    condition: 'Perfeito estado',
+    colorName: 'Bege Areia',
+    colorHex: '#D2B48C',
+    brand: 'Ateliê Seda Pura',
+    badge: 'Peça Única',
+    image: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=800&q=80',
+    description: 'Saia midi com plissado fino permanente, cós alto com elástico embutido e movimento fluido acetinado para looks diurnos ou noturnos.',
+    composition: '100% Seda Mista Acetinada',
+    measurements: {
+      waist: 72,
+      hips: 100,
+      length: 78
+    },
+    ecoImpact: {
+      waterSavedLiters: 3400,
+      co2SavedKg: 9.2
+    },
+    seller: {
+      name: 'Sofia Curadoria',
+      handle: '@sofia_curadoria',
+      city: 'Porto Alegre',
+      state: 'RS',
+      rating: 5.0,
+      salesCount: 198,
+      verified: true
+    },
+    styleVibe: 'Alfaiataria Chic',
+    isAvailable: true
+  },
+  {
+    id: 'rev-14',
+    sku: 'REV-2026-BAG-14',
+    name: 'Bolsa Baguete Couro Caramelo 90s',
+    category: 'Bolsas & Malas',
+    categoryKey: 'bags',
+    price: 165,
+    originalPrice: 420,
+    size: 'Único',
+    condition: 'Perfeito estado',
+    colorName: 'Marrom Caramelo',
+    colorHex: '#6F4E37',
+    brand: 'Curadoria 90s',
+    badge: 'Destaque',
+    image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
+    description: 'Bolsa de ombro estilo baguete anos 90 em couro legítimo macio com ferragens douradas envelhecidas e forro interno em sarja limpa.',
+    composition: '100% Couro Bovino Legítimo',
+    measurements: {
+      waist: 27,
+      length: 15
+    },
+    ecoImpact: {
+      waterSavedLiters: 4100,
+      co2SavedKg: 12.0
+    },
+    seller: {
+      name: 'Clara Desapegos',
+      handle: '@clara_desapegos',
+      city: 'Belo Horizonte',
+      state: 'MG',
+      rating: 4.8,
+      salesCount: 37,
+      verified: true
+    },
+    styleVibe: 'Y2K & Retrô',
+    isAvailable: true
+  },
+  {
+    id: 'rev-15',
+    sku: 'REV-2026-TOP-15',
+    name: 'Blusa Tricot Modal Gola Alta Creme',
+    category: 'Tops & Coletes',
+    categoryKey: 'tops',
+    price: 78,
+    originalPrice: 195,
+    size: 'M',
+    condition: 'Novo com etiqueta',
+    colorName: 'Creme Natural',
+    colorHex: '#FAF7F0',
+    brand: 'Linho Puro Ateliê',
+    badge: 'Novo',
+    image: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=800&q=80',
+    description: 'Blusa sem mangas em tricot modal canelado de toque gelado, modelagem ajustada ao corpo sem apertar e acabamento impecável.',
+    composition: '70% Viscose Modal, 30% Poliamida',
+    measurements: {
+      bust: 90,
+      waist: 78,
+      length: 56,
+      shoulder: 34
+    },
+    ecoImpact: {
+      waterSavedLiters: 2200,
+      co2SavedKg: 5.9
+    },
+    seller: {
+      name: 'Brechó Acervo Retrô',
+      handle: '@acervo_retro',
+      city: 'Curitiba',
+      state: 'PR',
+      rating: 5.0,
+      salesCount: 142,
+      verified: true
+    },
+    styleVibe: 'Minimalista & Linho',
+    isAvailable: true
   }
 ];
 
-export const CATEGORIES_DATA = [
-  { key: 'all', label: 'Todas as Peças', count: 247 },
-  { key: 'shirts', label: 'Camisas & Blusas', count: 25 },
-  { key: 'tops', label: 'Tops & Coletes', count: 42 },
-  { key: 'jackets', label: 'Casacos & Jaquetas', count: 36 },
-  { key: 'bags', label: 'Bolsas & Malas', count: 12 },
-  { key: 'sunglasses', label: 'Acessórios & Óculos', count: 18 },
-  { key: 'dresses', label: 'Vestidos & Saias', count: 54 },
-  { key: 'shoes', label: 'Calçados', count: 8 },
+export const SACOLINHA_DAYS_REMAINING = 22;
+export const DEFAULT_SACOLINHA_SELLERS = [
+  '@mariana_garimpos',
+  '@acervo_retro',
+  '@clara_desapegos',
 ];
+
+const CATEGORY_DEFINITIONS = [
+  { key: 'all', label: 'Todas as Peças' },
+  { key: 'shirts', label: 'Camisas & Blusas' },
+  { key: 'tops', label: 'Tops & Coletes' },
+  { key: 'jackets', label: 'Casacos & Jaquetas' },
+  { key: 'bags', label: 'Bolsas & Malas' },
+  { key: 'sunglasses', label: 'Acessórios & Óculos' },
+  { key: 'dresses', label: 'Vestidos & Saias' },
+  { key: 'shoes', label: 'Calçados' },
+];
+
+export const CATEGORIES_DATA = CATEGORY_DEFINITIONS.map((cat) => ({
+  ...cat,
+  count:
+    cat.key === 'all'
+      ? MOCK_PRODUCTS.length
+      : MOCK_PRODUCTS.filter((p) => p.categoryKey === cat.key).length,
+}));
 
 export const SIZES_DATA = ['PP', 'P', 'M', 'G', 'GG', 'XGG'];
 
 export const NUMERIC_SIZES_DATA = ['34', '36', '38', '40', '42', '44', '46'];
 
 export const CONDITIONS_DATA = [
-  'Novo com Etiqueta',
-  'Perfeito Estado',
-  'Gentilmente Usado',
-  'Vintage'
+  'Novo com etiqueta',
+  'Perfeito estado',
+  'Gentilmente usado',
 ];
 
 export const STYLES_DATA = [

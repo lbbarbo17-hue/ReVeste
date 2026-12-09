@@ -1,26 +1,43 @@
 import React from 'react';
 import {
-  CATEGORIES_DATA,
   SIZES_DATA,
   NUMERIC_SIZES_DATA,
   CONDITIONS_DATA,
   STYLES_DATA,
 } from '../../data/mockProducts';
 import { FilterState } from '../../types/product';
-import { Sparkles, RefreshCw } from 'lucide-react';
+import { RefreshCw, Ruler, ShoppingBag } from 'lucide-react';
+
+export interface CategoryWithCount {
+  key: string;
+  label: string;
+  count: number;
+}
 
 interface FilterSidebarProps {
   filters: FilterState;
+  categories: CategoryWithCount[];
   onFilterChange: (newFilters: Partial<FilterState>) => void;
   onResetFilters: () => void;
   totalProductsCount: number;
+  sacolinhaSellerCount?: number;
 }
 
 export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   filters,
+  categories,
   onFilterChange,
   onResetFilters,
+  sacolinhaSellerCount = 1,
 }) => {
+  const hasMeasurementFilters =
+    filters.minBust !== undefined ||
+    filters.maxBust !== undefined ||
+    filters.minWaist !== undefined ||
+    filters.maxWaist !== undefined ||
+    filters.minLength !== undefined ||
+    filters.maxLength !== undefined;
+
   const hasActiveFilters =
     filters.category !== 'all' ||
     Boolean(filters.size) ||
@@ -29,250 +46,384 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     Boolean(filters.color) ||
     filters.brand !== 'Todas' ||
     filters.minPrice > 30 ||
-    filters.maxPrice < 350;
+    filters.maxPrice < 350 ||
+    filters.onlyMySacolinha ||
+    filters.quickTags.length > 0 ||
+    hasMeasurementFilters;
+
+  const handleMeasurementInput = (
+    field: 'minBust' | 'maxBust' | 'minWaist' | 'maxWaist' | 'minLength' | 'maxLength',
+    rawValue: string
+  ) => {
+    const trimmed = rawValue.trim();
+    if (trimmed === '') {
+      onFilterChange({ [field]: undefined });
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isNaN(parsed) && parsed >= 0) {
+      onFilterChange({ [field]: parsed });
+    }
+  };
+
+  const clearMeasurements = () => {
+    onFilterChange({
+      minBust: undefined,
+      maxBust: undefined,
+      minWaist: undefined,
+      maxWaist: undefined,
+      minLength: undefined,
+      maxLength: undefined,
+    });
+  };
+
+  const handleToggleSacolinha = () => {
+    const nextValue = !filters.onlyMySacolinha;
+    const nextQuickTags = nextValue
+      ? Array.from(new Set([...filters.quickTags, 'Mesma Sacolinha']))
+      : filters.quickTags.filter((tag) => tag !== 'Mesma Sacolinha');
+    onFilterChange({
+      onlyMySacolinha: nextValue,
+      quickTags: nextQuickTags,
+    });
+  };
 
   return (
-    <aside className="w-full lg:w-72 flex-shrink-0 space-y-6">
-      
-      {/* 1. Categorias de Produtos com contadores */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-serif text-2xl font-bold text-[#421927] tracking-tight">
-            Categorias
-          </h3>
-          {hasActiveFilters && (
-            <button
-              onClick={onResetFilters}
-              className="text-xs text-[#8A3B53] hover:text-[#421927] hover:underline flex items-center gap-1 font-bold"
-            >
-              <RefreshCw className="w-3 h-3" /> Limpar tudo
-            </button>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          {CATEGORIES_DATA.map((cat) => {
-            const isActive = filters.category === cat.key;
-            return (
+    <aside className="w-full lg:w-[240px] shrink-0">
+      <div className="bg-white rounded-2xl p-5 border border-stone-200/70 shadow-sm divide-y divide-stone-200/70">
+        {/* 1. Categorias */}
+        <div className="pb-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-serif text-lg font-bold text-[#4A1525] tracking-tight">
+              Categorias
+            </h3>
+            {hasActiveFilters && (
               <button
-                key={cat.key}
                 type="button"
-                onClick={() => onFilterChange({ category: cat.key })}
-                className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 ${
-                  isActive
-                    ? 'bg-[#421927] text-[#FAF6F0] shadow-sm border border-[#2D101A]'
-                    : 'bg-white text-[#261118] hover:bg-[#FDF0F2] border border-[#E8DFD6]'
-                }`}
+                onClick={onResetFilters}
+                className="text-[11px] text-[#4A1525] hover:underline flex items-center gap-1 font-semibold"
               >
-                <span>{cat.label}</span>
-                <span
-                  className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
+                <RefreshCw className="w-3 h-3" /> Limpar
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-1">
+            {categories.map((cat) => {
+              const isActive = filters.category === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => onFilterChange({ category: cat.key })}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#F8C3CD] text-[#33101C]'
-                      : 'bg-[#FAF6F0] text-[#6B555C] border border-[#E8DFD6]'
+                      ? 'bg-[#4A1525] text-[#FAF7F5] shadow-xs'
+                      : 'text-stone-700 hover:bg-[#FAF7F5] hover:text-[#4A1525]'
                   }`}
                 >
-                  {cat.count}
+                  <span className="truncate">{cat.label}</span>
+                  <span
+                    className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                      isActive
+                        ? 'bg-[#E8B4BC] text-[#33101C]'
+                        : 'bg-[#FAF7F5] text-stone-500 border border-stone-200/70'
+                    }`}
+                  >
+                    {cat.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 2. Medidas Reais (cm) */}
+        <div className="py-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-serif text-base font-bold text-[#4A1525] tracking-tight flex items-center gap-1.5">
+              <Ruler className="w-4 h-4 text-[#4A1525]" />
+              <span>Medidas Reais (cm)</span>
+            </h3>
+            {hasMeasurementFilters && (
+              <button
+                type="button"
+                onClick={clearMeasurements}
+                className="text-[11px] text-[#8A3B53] hover:underline font-semibold"
+              >
+                Limpar
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-2.5">
+            <div>
+              <label className="text-[11px] font-semibold text-stone-600 block mb-1">
+                Busto / Tórax (cm)
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  min={60}
+                  max={160}
+                  placeholder="Mín"
+                  value={filters.minBust ?? ''}
+                  onChange={(e) => handleMeasurementInput('minBust', e.target.value)}
+                  className="w-full bg-[#FAF7F5] border border-stone-200 focus:border-[#4A1525] rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-900 outline-none"
+                />
+                <input
+                  type="number"
+                  min={60}
+                  max={160}
+                  placeholder="Máx"
+                  value={filters.maxBust ?? ''}
+                  onChange={(e) => handleMeasurementInput('maxBust', e.target.value)}
+                  className="w-full bg-[#FAF7F5] border border-stone-200 focus:border-[#4A1525] rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-900 outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-semibold text-stone-600 block mb-1">
+                Cintura (cm)
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  min={50}
+                  max={150}
+                  placeholder="Mín"
+                  value={filters.minWaist ?? ''}
+                  onChange={(e) => handleMeasurementInput('minWaist', e.target.value)}
+                  className="w-full bg-[#FAF7F5] border border-stone-200 focus:border-[#4A1525] rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-900 outline-none"
+                />
+                <input
+                  type="number"
+                  min={50}
+                  max={150}
+                  placeholder="Máx"
+                  value={filters.maxWaist ?? ''}
+                  onChange={(e) => handleMeasurementInput('maxWaist', e.target.value)}
+                  className="w-full bg-[#FAF7F5] border border-stone-200 focus:border-[#4A1525] rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-900 outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-semibold text-stone-600 block mb-1">
+                Comprimento (cm)
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  min={10}
+                  max={160}
+                  placeholder="Mín"
+                  value={filters.minLength ?? ''}
+                  onChange={(e) => handleMeasurementInput('minLength', e.target.value)}
+                  className="w-full bg-[#FAF7F5] border border-stone-200 focus:border-[#4A1525] rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-900 outline-none"
+                />
+                <input
+                  type="number"
+                  min={10}
+                  max={160}
+                  placeholder="Máx"
+                  value={filters.maxLength ?? ''}
+                  onChange={(e) => handleMeasurementInput('maxLength', e.target.value)}
+                  className="w-full bg-[#FAF7F5] border border-stone-200 focus:border-[#4A1525] rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-900 outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. Logística: Switch Apenas Mesma Sacolinha */}
+        <div className="py-4">
+          <h3 className="font-serif text-base font-bold text-[#4A1525] tracking-tight mb-2.5">
+            Logística
+          </h3>
+          <div className="flex items-center justify-between gap-2.5 bg-[#FAF7F5] p-3 rounded-xl border border-[#E8B4BC]/50">
+            <div className="flex items-start gap-2 min-w-0">
+              <ShoppingBag className="w-4 h-4 text-[#4A1525] flex-shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <span className="text-xs font-semibold text-stone-900 block leading-snug">
+                  Apenas Mesma Sacolinha
                 </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+                <span className="text-[10px] text-stone-500 block mt-0.5">
+                  Frete Único • {sacolinhaSellerCount} {sacolinhaSellerCount === 1 ? 'loja' : 'lojas'}
+                </span>
+              </div>
+            </div>
 
-      {/* 2. Faixa de Preço */}
-      <div className="pt-3 border-t border-[#E8DFD6]">
-        <h3 className="font-serif text-xl font-bold text-[#421927] mb-3 tracking-tight">
-          Faixa de Preço
-        </h3>
-        
-        <div className="grid grid-cols-2 gap-3 mb-3">
-          <div className="bg-white p-2.5 rounded-xl border border-[#E8DFD6]">
-            <span className="text-[10px] uppercase tracking-wider text-[#6B555C] block font-bold">Min</span>
-            <span className="text-xs font-bold text-[#261118]">R$ {filters.minPrice}</span>
-          </div>
-          <div className="bg-white p-2.5 rounded-xl border border-[#E8DFD6]">
-            <span className="text-[10px] uppercase tracking-wider text-[#6B555C] block font-bold">Max</span>
-            <span className="text-xs font-bold text-[#261118]">R$ {filters.maxPrice}</span>
-          </div>
-        </div>
-
-        <input
-          type="range"
-          min="30"
-          max="350"
-          step="5"
-          value={filters.maxPrice}
-          onChange={(e) => onFilterChange({ maxPrice: Number(e.target.value) })}
-          className="w-full accent-[#421927] cursor-pointer"
-        />
-        <div className="flex justify-between text-[11px] text-[#6B555C] mt-1 font-semibold">
-          <span>R$ 30</span>
-          <span>Até R$ {filters.maxPrice}</span>
-        </div>
-      </div>
-
-      {/* 3. Tamanho (PP ao XGG + Numeração) */}
-      <div className="pt-3 border-t border-[#E8DFD6]">
-        <div className="flex items-center justify-between mb-2.5">
-          <h3 className="font-serif text-xl font-bold text-[#421927] tracking-tight">
-            Tamanho
-          </h3>
-          {filters.size && (
             <button
-              onClick={() => onFilterChange({ size: '' })}
-              className="text-[11px] text-[#8A3B53] hover:underline font-semibold"
+              type="button"
+              role="switch"
+              aria-checked={filters.onlyMySacolinha}
+              aria-label="Apenas Mesma Sacolinha (Frete Único)"
+              onClick={handleToggleSacolinha}
+              className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                filters.onlyMySacolinha ? 'bg-[#4A1525]' : 'bg-stone-300'
+              }`}
             >
-              Limpar
+              <span
+                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition duration-200 ease-in-out ${
+                  filters.onlyMySacolinha ? 'translate-x-4' : 'translate-x-0'
+                }`}
+              />
             </button>
-          )}
-        </div>
-        
-        {/* Letras PP ao XGG */}
-        <span className="text-[11px] uppercase tracking-wider text-[#6B555C] block font-bold mb-1.5">
-          Padrão Letras
-        </span>
-        <div className="grid grid-cols-3 gap-2 mb-3">
-          {SIZES_DATA.map((size) => {
-            const isSelected = filters.size === size;
-            return (
-              <button
-                key={size}
-                type="button"
-                onClick={() => onFilterChange({ size: isSelected ? '' : size })}
-                className={`py-2 text-xs font-bold rounded-xl border transition-all duration-150 ${
-                  isSelected
-                    ? 'bg-[#421927] text-[#FAF6F0] border-[#2D101A] shadow-xs scale-105'
-                    : 'bg-white text-[#261118] border-[#E8DFD6] hover:border-[#421927]/50'
-                }`}
-              >
-                {size}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Numerações 34 a 46 */}
-        <span className="text-[11px] uppercase tracking-wider text-[#6B555C] block font-bold mb-1.5">
-          Numeração
-        </span>
-        <div className="grid grid-cols-4 gap-1.5">
-          {NUMERIC_SIZES_DATA.map((numSize) => {
-            const isSelected = filters.size === numSize;
-            return (
-              <button
-                key={numSize}
-                type="button"
-                onClick={() => onFilterChange({ size: isSelected ? '' : numSize })}
-                className={`py-1.5 text-xs font-bold rounded-lg border transition-all ${
-                  isSelected
-                    ? 'bg-[#421927] text-[#FAF6F0] border-[#2D101A] shadow-xs'
-                    : 'bg-white text-[#261118] border-[#E8DFD6] hover:border-[#421927]/50'
-                }`}
-              >
-                {numSize}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 4. Estado de Conservação */}
-      <div className="pt-3 border-t border-[#E8DFD6]">
-        <div className="flex items-center justify-between mb-2.5">
-          <h3 className="font-serif text-xl font-bold text-[#421927] tracking-tight">
-            Estado de Conservação
-          </h3>
-          {filters.condition && (
-            <button
-              onClick={() => onFilterChange({ condition: '' })}
-              className="text-[11px] text-[#8A3B53] hover:underline font-semibold"
-            >
-              Limpar
-            </button>
-          )}
-        </div>
-        
-        <div className="flex flex-wrap gap-2">
-          {CONDITIONS_DATA.map((cond) => {
-            const isSelected = filters.condition === cond;
-            return (
-              <button
-                key={cond}
-                type="button"
-                onClick={() => onFilterChange({ condition: isSelected ? '' : cond })}
-                className={`px-3.5 py-2 text-xs font-bold rounded-full border transition-all duration-150 ${
-                  isSelected
-                    ? 'bg-[#421927] text-[#FAF6F0] border-[#2D101A] shadow-xs scale-105'
-                    : 'bg-white text-[#261118] border-[#E8DFD6] hover:border-[#421927]/50'
-                }`}
-              >
-                {cond}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 5. Estilo / Vibe */}
-      <div className="pt-3 border-t border-[#E8DFD6]">
-        <div className="flex items-center justify-between mb-2.5">
-          <h3 className="font-serif text-xl font-bold text-[#421927] tracking-tight">
-            Estilo / Vibe
-          </h3>
-          {filters.styleVibe && (
-            <button
-              onClick={() => onFilterChange({ styleVibe: '' })}
-              className="text-[11px] text-[#8A3B53] hover:underline font-semibold"
-            >
-              Limpar
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {STYLES_DATA.map((vibe) => {
-            const isSelected = filters.styleVibe === vibe;
-            return (
-              <button
-                key={vibe}
-                type="button"
-                onClick={() => onFilterChange({ styleVibe: isSelected ? '' : vibe })}
-                className={`px-3 py-1.5 text-xs rounded-full border transition-all font-semibold ${
-                  isSelected
-                    ? 'bg-[#421927] text-[#FAF6F0] border-[#2D101A] shadow-xs'
-                    : 'bg-white text-[#261118] border-[#E8DFD6] hover:border-[#421927]/50'
-                }`}
-              >
-                {vibe}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 6. Card Promocional Bordô Profundo "Junte suas peças com frete único" */}
-      <div className="relative rounded-3xl overflow-hidden p-7 text-[#FAF6F0] shadow-card bg-[#421927] border border-[#2D101A]">
-        <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-1.5 bg-[#F8C3CD] text-[#33101C] text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
-            <Sparkles className="w-3.5 h-3.5" />
-            Sacolinha 30 Dias
-          </div>
-
-          <h4 className="font-serif text-xl font-bold leading-snug text-[#FAF6F0]">
-            Junte suas peças com frete único
-          </h4>
-
-          <p className="text-xs text-[#FAF6F0]/85 leading-relaxed font-medium">
-            Garimpe hoje, mantenha sua sacolinha em aberto e adicione novos achados durante 30 dias. Um único despacho com sustentabilidade máxima e custo reduzido.
-          </p>
-
-          <div className="text-xs font-bold text-[#F8C3CD] border-t border-[#FAF6F0]/15 pt-3 flex items-center gap-1.5">
-            <span>💧 Mais de 2.700L de água poupados por peça</span>
           </div>
         </div>
-      </div>
 
+        {/* 4. Faixa de Preço */}
+        <div className="py-4">
+          <h3 className="font-serif text-base font-bold text-[#4A1525] mb-2.5 tracking-tight">
+            Faixa de Preço
+          </h3>
+          <input
+            type="range"
+            min="30"
+            max="350"
+            step="5"
+            value={filters.maxPrice}
+            onChange={(e) => onFilterChange({ maxPrice: Number(e.target.value) })}
+            className="w-full accent-[#4A1525] cursor-pointer"
+          />
+          <div className="flex justify-between text-xs text-stone-600 mt-1.5 font-medium">
+            <span>R$ {filters.minPrice}</span>
+            <span className="font-bold text-[#4A1525]">Até R$ {filters.maxPrice}</span>
+          </div>
+        </div>
+
+        {/* 5. Estado de Conservação */}
+        <div className="py-4">
+          <div className="flex items-center justify-between mb-2.5">
+            <h3 className="font-serif text-base font-bold text-[#4A1525] tracking-tight">
+              Estado de Conservação
+            </h3>
+            {filters.condition && (
+              <button
+                type="button"
+                onClick={() => onFilterChange({ condition: '' })}
+                className="text-[11px] text-[#8A3B53] hover:underline font-semibold"
+              >
+                Limpar
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {CONDITIONS_DATA.map((cond) => {
+              const isSelected = filters.condition === cond;
+              return (
+                <button
+                  key={cond}
+                  type="button"
+                  onClick={() => onFilterChange({ condition: isSelected ? '' : cond })}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
+                    isSelected
+                      ? 'bg-[#4A1525] text-[#FAF7F5] border-[#4A1525]'
+                      : 'bg-[#FAF7F5] text-stone-700 border-stone-200 hover:border-[#4A1525]/50'
+                  }`}
+                >
+                  {cond}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 6. Tamanho */}
+        <div className="py-4">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-serif text-base font-bold text-[#4A1525] tracking-tight">
+              Tamanho
+            </h3>
+            {filters.size && (
+              <button
+                type="button"
+                onClick={() => onFilterChange({ size: '' })}
+                className="text-[11px] text-[#8A3B53] hover:underline font-semibold"
+              >
+                Limpar
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 mb-2">
+            {SIZES_DATA.map((size) => {
+              const isSelected = filters.size === size;
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => onFilterChange({ size: isSelected ? '' : size })}
+                  className={`py-1.5 text-xs font-semibold rounded-lg border transition-all ${
+                    isSelected
+                      ? 'bg-[#4A1525] text-[#FAF7F5] border-[#4A1525]'
+                      : 'bg-[#FAF7F5] text-stone-700 border-stone-200 hover:border-[#4A1525]/50'
+                  }`}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {NUMERIC_SIZES_DATA.map((numSize) => {
+              const isSelected = filters.size === numSize;
+              return (
+                <button
+                  key={numSize}
+                  type="button"
+                  onClick={() => onFilterChange({ size: isSelected ? '' : numSize })}
+                  className={`py-1 text-xs font-semibold rounded-lg border transition-all ${
+                    isSelected
+                      ? 'bg-[#4A1525] text-[#FAF7F5] border-[#4A1525]'
+                      : 'bg-[#FAF7F5] text-stone-700 border-stone-200 hover:border-[#4A1525]/50'
+                  }`}
+                >
+                  {numSize}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 7. Estilo / Vibe */}
+        <div className="pt-4">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-serif text-base font-bold text-[#4A1525] tracking-tight">
+              Estilo
+            </h3>
+            {filters.styleVibe && (
+              <button
+                type="button"
+                onClick={() => onFilterChange({ styleVibe: '' })}
+                className="text-[11px] text-[#8A3B53] hover:underline font-semibold"
+              >
+                Limpar
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {STYLES_DATA.map((vibe) => {
+              const isSelected = filters.styleVibe === vibe;
+              return (
+                <button
+                  key={vibe}
+                  type="button"
+                  onClick={() => onFilterChange({ styleVibe: isSelected ? '' : vibe })}
+                  className={`px-2.5 py-1 text-[11px] rounded-lg border transition-all font-medium ${
+                    isSelected
+                      ? 'bg-[#4A1525] text-[#FAF7F5] border-[#4A1525]'
+                      : 'bg-[#FAF7F5] text-stone-700 border-stone-200 hover:border-[#4A1525]/50'
+                  }`}
+                >
+                  {vibe}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </aside>
   );
 };

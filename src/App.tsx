@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { X, SlidersHorizontal, ChevronRight, ArrowLeft, Sparkles } from 'lucide-react';
+import { X, SlidersHorizontal, ArrowRight } from 'lucide-react';
 import { Header, PageRoute } from './components/layout/Header';
 import { HeroBanner } from './components/layout/HeroBanner';
 import { ImpactometerBand } from './components/home/ImpactometerBand';
@@ -18,10 +18,15 @@ import { FavoritesDrawer } from './components/modals/FavoritesDrawer';
 import { AuthModal } from './components/modals/AuthModal';
 import { VirtualFittingModal } from './components/modals/VirtualFittingModal';
 import { ProductDetailModal } from './components/modals/ProductDetailModal';
-import { MOCK_PRODUCTS, CATEGORIES_DATA } from './data/mockProducts';
+import {
+  MOCK_PRODUCTS,
+  CATEGORIES_DATA,
+  DEFAULT_SACOLINHA_SELLERS,
+  SACOLINHA_DAYS_REMAINING,
+} from './data/mockProducts';
 import { Product, CartItem, FilterState } from './types/product';
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 15;
 
 const HASH_BY_PAGE: Record<PageRoute, string> = {
   home: '#inicio',
@@ -63,6 +68,8 @@ export default function App() {
     brand: 'Todas',
     searchQuery: '',
     sortBy: 'newest',
+    onlyMySacolinha: false,
+    quickTags: [],
   });
 
   // Estado da Sacolinha Turbinada (Reserva de 15 minutos)
@@ -110,6 +117,25 @@ export default function App() {
   // Conjunto de IDs no carrinho para busca rápida O(1)
   const cartItemsIds = useMemo(() => {
     return new Set(cartItems.map((item) => item.product.id));
+  }, [cartItems]);
+
+  // Mapa de expiração da reserva por produto
+  const cartExpiresByProductId = useMemo(() => {
+    const map = new Map<string, number>();
+    cartItems.forEach((item) => map.set(item.product.id, item.expiresAt));
+    return map;
+  }, [cartItems]);
+
+  // Lojas presentes na Sacolinha ativa do usuário (para frete consolidado)
+  const activeSacolinhaHandles = useMemo(() => {
+    const set = new Set<string>(DEFAULT_SACOLINHA_SELLERS);
+    cartItems.forEach((item) => {
+      const handle =
+        item.product.seller.handle ||
+        `@${item.product.seller.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+      set.add(handle);
+    });
+    return set;
   }, [cartItems]);
 
   // Lista de produtos favoritados
@@ -163,6 +189,41 @@ export default function App() {
       brand: 'Todas',
       searchQuery: '',
       sortBy: 'newest',
+      onlyMySacolinha: false,
+      quickTags: [],
+      minBust: undefined,
+      maxBust: undefined,
+      minWaist: undefined,
+      maxWaist: undefined,
+      minLength: undefined,
+      maxLength: undefined,
+    });
+    setCurrentPage(1);
+  };
+
+  const handleToggleQuickTag = (tag: string) => {
+    if (tag === 'Todos') {
+      setFilters((prev) => ({
+        ...prev,
+        quickTags: [],
+        onlyMySacolinha: false,
+      }));
+      setCurrentPage(1);
+      return;
+    }
+
+    setFilters((prev) => {
+      const isActive = prev.quickTags.includes(tag);
+      const nextTags = isActive
+        ? prev.quickTags.filter((t) => t !== tag)
+        : [...prev.quickTags, tag];
+
+      return {
+        ...prev,
+        quickTags: nextTags,
+        onlyMySacolinha:
+          tag === 'Mesma Sacolinha' ? !isActive : prev.onlyMySacolinha,
+      };
     });
     setCurrentPage(1);
   };
@@ -187,6 +248,13 @@ export default function App() {
   // Filtragem dos Produtos (Catálogo)
   const filteredProducts = useMemo(() => {
     return MOCK_PRODUCTS.filter((product) => {
+      const sellerHandle =
+        product.seller.handle ||
+        `@${product.seller.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+
+      if (filters.onlyMySacolinha && !activeSacolinhaHandles.has(sellerHandle)) {
+        return false;
+      }
       if (filters.category !== 'all' && product.categoryKey !== filters.category) {
         return false;
       }
@@ -196,7 +264,10 @@ export default function App() {
       if (filters.size && product.size !== filters.size) {
         return false;
       }
-      if (filters.condition && product.condition !== filters.condition) {
+      if (
+        filters.condition &&
+        product.condition.toLowerCase() !== filters.condition.toLowerCase()
+      ) {
         return false;
       }
       if (filters.styleVibe && product.styleVibe !== filters.styleVibe) {
@@ -208,6 +279,73 @@ export default function App() {
       if (filters.brand !== 'Todas' && product.brand !== filters.brand) {
         return false;
       }
+
+      // Filtro de Medidas Reais (cm)
+      if (filters.minBust !== undefined) {
+        if (!product.measurements.bust || product.measurements.bust < filters.minBust) {
+          return false;
+        }
+      }
+      if (filters.maxBust !== undefined) {
+        if (!product.measurements.bust || product.measurements.bust > filters.maxBust) {
+          return false;
+        }
+      }
+      if (filters.minWaist !== undefined) {
+        if (!product.measurements.waist || product.measurements.waist < filters.minWaist) {
+          return false;
+        }
+      }
+      if (filters.maxWaist !== undefined) {
+        if (!product.measurements.waist || product.measurements.waist > filters.maxWaist) {
+          return false;
+        }
+      }
+      if (filters.minLength !== undefined) {
+        if (!product.measurements.length || product.measurements.length < filters.minLength) {
+          return false;
+        }
+      }
+      if (filters.maxLength !== undefined) {
+        if (!product.measurements.length || product.measurements.length > filters.maxLength) {
+          return false;
+        }
+      }
+
+      // Pílulas de Filtro Rápido
+      for (const tag of filters.quickTags) {
+        if (tag === 'Linho & Naturais') {
+          const text = `${product.name} ${product.composition} ${product.styleVibe ?? ''}`.toLowerCase();
+          if (
+            !text.includes('linho') &&
+            !text.includes('algodão') &&
+            !text.includes('lã') &&
+            !text.includes('palha') &&
+            !text.includes('natural')
+          ) {
+            return false;
+          }
+        } else if (tag === 'Alfaiataria') {
+          const text = `${product.name} ${product.description} ${product.styleVibe ?? ''}`.toLowerCase();
+          if (
+            !text.includes('alfaiataria') &&
+            !text.includes('blazer') &&
+            !text.includes('trench') &&
+            !text.includes('colete')
+          ) {
+            return false;
+          }
+        } else if (tag === 'Peças até R$ 90') {
+          if (product.price > 90) {
+            return false;
+          }
+        } else if (tag === 'Mesma Sacolinha') {
+          if (!activeSacolinhaHandles.has(sellerHandle)) {
+            return false;
+          }
+        }
+      }
+
       if (filters.searchQuery.trim() !== '') {
         const query = filters.searchQuery.toLowerCase();
         const matchesName = product.name.toLowerCase().includes(query);
@@ -216,7 +354,25 @@ export default function App() {
         const matchesComp = product.composition.toLowerCase().includes(query);
         const matchesVibe = product.styleVibe ? product.styleVibe.toLowerCase().includes(query) : false;
         const matchesCond = product.condition.toLowerCase().includes(query);
-        if (!matchesName && !matchesDesc && !matchesBrand && !matchesComp && !matchesVibe && !matchesCond) {
+        const matchesSeller =
+          product.seller.name.toLowerCase().includes(query) ||
+          sellerHandle.toLowerCase().includes(query);
+        const measurementsStr = Object.values(product.measurements)
+          .filter((v): v is number => typeof v === 'number')
+          .map((v) => `${v}cm`)
+          .join(' ');
+        const matchesMeasurements = measurementsStr.includes(query);
+
+        if (
+          !matchesName &&
+          !matchesDesc &&
+          !matchesBrand &&
+          !matchesComp &&
+          !matchesVibe &&
+          !matchesCond &&
+          !matchesSeller &&
+          !matchesMeasurements
+        ) {
           return false;
         }
       }
@@ -228,7 +384,7 @@ export default function App() {
       if (filters.sortBy === 'newest') return b.id.localeCompare(a.id);
       return 0;
     });
-  }, [filters]);
+  }, [filters, activeSacolinhaHandles]);
 
   // Paginação dos Produtos (Catálogo)
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
@@ -236,12 +392,6 @@ export default function App() {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
     return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredProducts, currentPage]);
-
-  // Nome da Categoria Atual
-  const currentCategoryLabel = useMemo(() => {
-    const found = CATEGORIES_DATA.find((c) => c.key === filters.category);
-    return found ? found.label : 'Todas as Peças';
-  }, [filters.category]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF6F0] text-[#261118]">
@@ -258,6 +408,7 @@ export default function App() {
         }}
         activePage={activePage}
         onNavigate={navigateTo}
+        sacolinhaDaysRemaining={SACOLINHA_DAYS_REMAINING}
       />
 
       {/* Renderização Condicional Estrita por Página */}
@@ -302,60 +453,58 @@ export default function App() {
       )}
 
       {activePage === 'catalog' && (
-        <div id="catalogo" className="flex-1 flex flex-col">
-          {/* Cabeçalho Compacto do Catálogo */}
-          <section className="bg-[#421927] text-[#FAF6F0] py-8 sm:py-10 px-4 sm:px-6 lg:px-8 border-b border-[#2D101A]">
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div id="catalogo" className="flex-1 flex flex-col bg-[#FAF7F5]">
+          {/* Banner Bordô (Idêntico em estrutura ao Provador Virtual) */}
+          <section className="bg-[#4A1525] text-white w-full py-8">
+            <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              {/* Bloco de Texto à Esquerda */}
               <div>
-                <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#F8C3CD] mb-3 font-bold">
+                <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/70 font-medium">
                   <button
                     type="button"
                     onClick={() => navigateTo('home')}
-                    className="hover:underline inline-flex items-center gap-1"
+                    className="hover:text-white transition-colors"
                   >
                     Início
                   </button>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                  <span>Catálogo</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                  <span className="text-[#FAF6F0]">{currentCategoryLabel}</span>
+                  <span>/</span>
+                  <span className="text-white">CATÁLOGO</span>
                 </div>
 
-                <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF6F0] tracking-tight">
+                <h1 className="font-serif text-3xl text-white font-semibold mt-1">
                   Catálogo de Garimpos
                 </h1>
-                <p className="text-xs sm:text-sm text-[#FAF6F0]/80 font-medium mt-1.5 max-w-xl">
+                <p className="text-sm text-white/80 mt-1.5 max-w-xl">
                   Filtre por categoria, faixa de preço, tamanho, conservação e estilo. Todas as peças têm SKU único e medidas aferidas em cm.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:inline-flex items-center gap-2 bg-[#2D101A]/80 border border-[#F8C3CD]/30 px-4 py-2 rounded-full text-xs font-bold text-[#F8C3CD]">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>{filteredProducts.length} garimpos disponíveis</span>
-                </div>
+              {/* Botão à Direita */}
+              <div className="flex-shrink-0">
                 <button
                   type="button"
-                  onClick={() => navigateTo('home')}
-                  className="inline-flex items-center gap-1.5 bg-transparent hover:bg-[#FAF6F0]/10 text-[#FAF6F0] border border-[#FAF6F0]/40 px-4 py-2 rounded-full text-xs font-bold transition-colors"
+                  onClick={() => navigateTo('fitting')}
+                  className="inline-flex items-center gap-2 bg-[#F3D8DC] hover:bg-[#E8B4BC] text-[#4A1525] font-medium text-sm px-5 py-2.5 rounded-full transition-colors"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Voltar ao Início</span>
+                  <span>Provador Virtual</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
           </section>
 
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
-            <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
+          <main className="flex-1 w-full max-w-none px-6 lg:px-10 py-8">
+            <div className="flex flex-col lg:flex-row gap-6 w-full items-start">
               
-              {/* Sidebar Desktop */}
-              <div className="hidden lg:block">
+              {/* Sidebar Desktop (w-[240px] shrink-0) */}
+              <div className="hidden lg:block w-[240px] shrink-0">
                 <FilterSidebar
                   filters={filters}
+                  categories={CATEGORIES_DATA}
                   onFilterChange={handleFilterChange}
                   onResetFilters={handleResetFilters}
                   totalProductsCount={filteredProducts.length}
+                  sacolinhaSellerCount={activeSacolinhaHandles.size}
                 />
               </div>
 
@@ -367,33 +516,35 @@ export default function App() {
                     onClick={() => setIsMobileFilterOpen(false)}
                   />
                   <div className="relative ml-auto w-full max-w-xs sm:max-w-sm bg-white h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-right duration-300">
-                    <div className="p-5 border-b border-[#2D101A] bg-[#421927] text-[#FAF6F0] flex justify-between items-center">
+                    <div className="p-4 border-b border-[#2D101A] bg-[#4A1525] text-[#FAF7F5] flex justify-between items-center">
                       <div className="flex items-center gap-2">
-                        <SlidersHorizontal className="w-5 h-5 text-[#F8C3CD]" />
-                        <span className="font-serif text-xl font-bold text-[#FAF6F0]">Filtros do Brechó</span>
+                        <SlidersHorizontal className="w-5 h-5 text-[#E8B4BC]" />
+                        <span className="font-serif text-xl font-bold text-[#FAF7F5]">Filtros do Brechó</span>
                       </div>
                       <button
                         onClick={() => setIsMobileFilterOpen(false)}
-                        className="w-8 h-8 rounded-full bg-[#FAF6F0]/15 hover:bg-[#FAF6F0]/25 text-[#FAF6F0] flex items-center justify-center transition-colors shadow-xs"
+                        className="w-8 h-8 rounded-full bg-[#FAF7F5]/15 hover:bg-[#FAF7F5]/25 text-[#FAF7F5] flex items-center justify-center transition-colors shadow-xs"
                         aria-label="Fechar filtros"
                       >
                         <X className="w-4 h-4" />
                       </button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-5 bg-[#FAF6F0]/40">
+                    <div className="flex-1 overflow-y-auto p-5 bg-[#FAF7F5]/60">
                       <FilterSidebar
                         filters={filters}
+                        categories={CATEGORIES_DATA}
                         onFilterChange={handleFilterChange}
                         onResetFilters={handleResetFilters}
                         totalProductsCount={filteredProducts.length}
+                        sacolinhaSellerCount={activeSacolinhaHandles.size}
                       />
                     </div>
 
                     <div className="p-4 border-t border-[#E8DFD6] bg-white sticky bottom-0">
                       <button
                         onClick={() => setIsMobileFilterOpen(false)}
-                        className="w-full bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] font-bold py-3 rounded-full text-sm transition-colors shadow-xs border border-[#F4A6B5]"
+                        className="w-full bg-[#E8B4BC] hover:bg-[#dfa0aa] text-[#33101C] font-bold py-3 rounded-full text-sm transition-colors shadow-xs border border-[#dfa0aa]"
                       >
                         Ver {filteredProducts.length} peças encontradas
                       </button>
@@ -402,20 +553,24 @@ export default function App() {
                 </div>
               )}
 
-              {/* Área de Produtos: Toolbar com Autocomplete + Grid de Cards + Paginação */}
-              <div className="flex-1 w-full">
+              {/* Área de Produtos Fluida: Toolbar + Grid 4 Colunas */}
+              <div className="flex-1 min-w-0 w-full">
                 <CatalogToolbar
                   totalCount={filteredProducts.length}
                   searchQuery={filters.searchQuery}
                   onSearchChange={(query) => handleFilterChange({ searchQuery: query })}
                   sortBy={filters.sortBy}
                   onSortChange={(sort) => handleFilterChange({ sortBy: sort })}
+                  quickTags={filters.quickTags}
+                  onToggleQuickTag={handleToggleQuickTag}
                   onToggleMobileFilter={() => setIsMobileFilterOpen(true)}
                 />
 
                 <ProductGrid
                   products={paginatedProducts}
                   cartItemsIds={cartItemsIds}
+                  cartExpiresByProductId={cartExpiresByProductId}
+                  activeSacolinhaHandles={activeSacolinhaHandles}
                   favoritesIds={favorites}
                   onAddToCart={handleAddToCart}
                   onToggleFavorite={handleToggleFavorite}
@@ -501,6 +656,19 @@ export default function App() {
           setFittingProduct(prod);
         }}
         isInCart={selectedProduct ? cartItemsIds.has(selectedProduct.id) : false}
+        cartExpiresAt={selectedProduct ? cartExpiresByProductId.get(selectedProduct.id) : undefined}
+        isFavorite={selectedProduct ? favorites.has(selectedProduct.id) : false}
+        onToggleFavorite={handleToggleFavorite}
+        isSameSacolinha={
+          selectedProduct
+            ? activeSacolinhaHandles.has(
+                selectedProduct.seller.handle ||
+                  `@${selectedProduct.seller.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`
+              )
+            : false
+        }
+        userMeasurements={userMeasurements}
+        onUpdateMeasurements={setUserMeasurements}
       />
 
     </div>
