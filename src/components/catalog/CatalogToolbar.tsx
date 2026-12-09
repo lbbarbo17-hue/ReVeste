@@ -42,13 +42,13 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
     <div id="catalogo" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-8 w-full">
       
       {/* Contador de Peças (Pill elegante) */}
-      <div className="flex-shrink-0 bg-white/90 text-[#1E293B] px-5 py-3 rounded-full border border-[#D8D7EE] font-bold text-xs sm:text-sm flex items-center justify-center shadow-xs">
+      <div className="flex-shrink-0 bg-white text-[#261118] px-5 py-3 rounded-full border border-[#E8DFD6] font-bold text-xs sm:text-sm flex items-center justify-center shadow-xs">
         <span>{totalCount} peças encontradas</span>
       </div>
 
       {/* Barra de Busca com Autocomplete Integrado */}
       <div ref={containerRef} className="relative flex-grow">
-        <Search className="w-4 h-4 text-[#8DB9F0] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-4 h-4 text-[#421927] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
         
         <input
           type="text"
@@ -59,7 +59,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
             setIsAutocompleteOpen(true);
           }}
           placeholder="Buscar por peça, tecido, linho, vintage, estampa..."
-          className="w-full bg-white border border-[#D8D7EE] focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#8DB9F0]/40 pl-11 pr-10 py-3 rounded-full text-xs sm:text-sm text-[#1E293B] placeholder-[#1E293B]/50 outline-none transition-all shadow-xs font-medium"
+          className="w-full bg-white border border-[#E8DFD6] focus:border-[#421927] focus:ring-2 focus:ring-[#F8C3CD]/60 pl-11 pr-10 py-3 rounded-full text-xs sm:text-sm text-[#261118] placeholder-[#6B555C] outline-none transition-all shadow-xs font-medium"
         />
 
         {searchQuery && (
@@ -69,7 +69,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
               onSearchChange('');
               setIsAutocompleteOpen(false);
             }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-[#1E293B]/40 hover:text-[#1E293B] p-1"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6B555C] hover:text-[#261118] p-1"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -77,9 +77,9 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
 
         {/* Dropdown de Sugestões de Autocomplete */}
         {isAutocompleteOpen && (
-          <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-[#D8D7EE] shadow-modal z-30 p-3 overflow-hidden">
-            <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold text-[#1E293B]/60 px-2 pb-2 border-b border-[#D8D7EE]/50">
-              <Sparkles className="w-3 h-3 text-[#F5B69E]" />
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-[#E8DFD6] shadow-modal z-30 p-3 overflow-hidden">
+            <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold text-[#6B555C] px-2 pb-2 border-b border-[#E8DFD6]">
+              <Sparkles className="w-3 h-3 text-[#8A3B53]" />
               Sugestões de Garimpo
             </div>
 
@@ -92,10 +92,10 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
                     onSearchChange(sug);
                     setIsAutocompleteOpen(false);
                   }}
-                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-[#1E293B] hover:bg-[#E9E8F8] flex items-center justify-between transition-colors"
+                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-[#261118] hover:bg-[#FDF0F2] flex items-center justify-between transition-colors"
                 >
                   <span>{sug}</span>
-                  <span className="text-[10px] text-[#8DB9F0] font-bold">Buscar</span>
+                  <span className="text-[10px] text-[#421927] font-bold">Buscar</span>
                 </button>
               ))}
             </div>
@@ -107,20 +107,20 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
       {onToggleMobileFilter && (
         <button
           onClick={onToggleMobileFilter}
-          className="lg:hidden flex items-center justify-center gap-2 bg-[#8DB9F0] border border-[#7AA7DE] px-4 py-3 rounded-full text-xs sm:text-sm font-bold text-[#1E293B] hover:bg-[#F5B69E] transition-colors shadow-xs"
+          className="lg:hidden flex items-center justify-center gap-2 bg-[#F8C3CD] border border-[#F4A6B5] px-4 py-3 rounded-full text-xs sm:text-sm font-bold text-[#33101C] hover:bg-[#F4A6B5] transition-colors shadow-xs"
         >
           <SlidersHorizontal className="w-4 h-4" />
           Filtros
         </button>
       )}
 
-      {/* Dropdown de Ordenação (Mais recentes, Menor preço, Maior economia de água) */}
+      {/* Dropdown de Ordenação */}
       <div className="relative flex-shrink-0">
         <select
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value as FilterState['sortBy'])}
           aria-label="Ordenar peças do catálogo"
-          className="appearance-none bg-white border border-[#D8D7EE] focus:border-[#8DB9F0] text-[#1E293B] font-bold text-xs sm:text-sm pl-4 pr-9 py-3 rounded-full outline-none cursor-pointer hover:border-[#8DB9F0] transition-colors shadow-xs"
+          className="appearance-none bg-white border border-[#E8DFD6] focus:border-[#421927] text-[#261118] font-bold text-xs sm:text-sm pl-4 pr-9 py-3 rounded-full outline-none cursor-pointer hover:border-[#421927]/50 transition-colors shadow-xs"
         >
           <option value="newest">Mais recentes</option>
           <option value="price-asc">Menor preço</option>
@@ -128,7 +128,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           <option value="featured">Curadoria (Destaques)</option>
           <option value="price-desc">Maior preço</option>
         </select>
-        <ChevronDown className="w-4 h-4 text-[#1E293B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <ChevronDown className="w-4 h-4 text-[#261118] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
 
     </div>

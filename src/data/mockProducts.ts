@@ -510,9 +510,9 @@ export const STYLES_DATA = [
 ];
 
 export const COLORS_DATA = [
-  { name: 'Lavanda', hex: '#E9E8F8', border: true },
-  { name: 'Azul Celeste', hex: '#8DB9F0' },
-  { name: 'Pêssego', hex: '#F5B69E' },
+  { name: 'Creme Baunilha', hex: '#FAF6F0', border: true },
+  { name: 'Bordô Profundo', hex: '#421927' },
+  { name: 'Rosinha Pastel', hex: '#F8C3CD' },
   { name: 'Marinho', hex: '#162032' },
   { name: 'Rosa Suave', hex: '#f472b6' },
   { name: 'Bege Areia', hex: '#D2B48C' },

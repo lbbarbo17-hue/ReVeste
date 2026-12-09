@@ -3,12 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --color-bg-main: #E9E8F8;       /* Lavanda Suave */
-  --color-surface: #FFFFFF;       /* Branco Suave */
-  --color-primary: #8DB9F0;       /* Azul Celeste Principal */
-  --color-accent: #F5B69E;        /* Pêssego Pastel */
-  --color-text-main: #1E293B;     /* Texto Escuro Legível */
-  --color-border: #D8D7EE;        /* Lavanda Sutil */
+  --color-primary: #421927;        /* Bordô Profundo / Wine (Header, Hero Banner, Footer, Títulos) */
+  --color-primary-dark: #2D101A;   /* Bordô Escuro (Hover de botões escuros, destaques fortes) */
+  --color-bg-main: #FAF6F0;        /* Creme Baunilha / Linho Claro (Fundo geral da aplicação) */
+  --color-surface: #FFFFFF;        /* Branco Puro (Cards, inputs, modais) */
+  --color-border: #E8DFD6;         /* Areia / Bordas suaves dos cards */
+
+  --color-accent: #F8C3CD;         /* Rosinha Claro / Blush Pastel (CTAs principais, botão Sacolinha, badges Peça Única) */
+  --color-accent-hover: #F4A6B5;   /* Rosinha médio para estados de hover */
+  --color-accent-light: #FDF0F2;   /* Rosa bem clarinho para fundos de micro-badges */
+
+  --color-text-main: #261118;      /* Grafite Bordô Escuro (Texto principal sobre fundos claros) */
+  --color-text-muted: #6B555C;     /* Bordô Acinzentado (Subtítulos e metadados) */
+  --color-text-on-accent: #33101C; /* Bordô escuro para textos dentro de botões/badges rosinha claro */
+
+  --color-success: #2D4A3E;        /* Verde Floresta (Selos de Eco-Impacto e status Disponível) */
+  --color-success-bg: #EAF0EC;     /* Fundo verde eco */
+  --color-warning: #8A3B53;        /* Vinho Berry (Timer de reserva de 15 min) */
+  --color-warning-bg: #F8E8EC;     /* Fundo alerta reserva */
 }
 
 /* Custom scrollbar */
@@ -18,16 +30,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #E9E8F8;
+  background: var(--color-bg-main);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #8DB9F0;
+  background: var(--color-primary);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #7AA7DE;
+  background: var(--color-primary-dark);
 }
 
 * {
@@ -35,7 +47,7 @@
 }
 
 body {
-  background-color: #E9E8F8;
-  color: #1E293B;
+  background-color: var(--color-bg-main);
+  color: var(--color-text-main);
   overflow-x: hidden;
 }

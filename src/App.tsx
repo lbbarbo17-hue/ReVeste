@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react';
-import { X, SlidersHorizontal } from 'lucide-react';
-import { Header } from './components/layout/Header';
+import { useState, useMemo, useEffect } from 'react';
+import { X, SlidersHorizontal, ChevronRight, ArrowLeft, Sparkles } from 'lucide-react';
+import { Header, NavSection } from './components/layout/Header';
 import { HeroBanner } from './components/layout/HeroBanner';
 import { SmartThriftFeatures } from './components/home/SmartThriftFeatures';
+import { FeaturedShowcase } from './components/home/FeaturedShowcase';
 import { Footer } from './components/layout/Footer';
 import { FilterSidebar } from './components/catalog/FilterSidebar';
 import { CatalogToolbar } from './components/catalog/CatalogToolbar';
@@ -17,7 +18,25 @@ import { Product, CartItem, FilterState } from './types/product';
 
 const ITEMS_PER_PAGE = 6;
 
+type ActiveView = 'home' | 'catalog';
+
+function getInitialViewFromHash(): ActiveView {
+  if (typeof window !== 'undefined') {
+    const hash = window.location.hash.toLowerCase();
+    if (hash === '#catalogo' || hash === '#categorias' || hash === '#achados') {
+      return 'catalog';
+    }
+  }
+  return 'home';
+}
+
 export default function App() {
+  // Separação de Página Inicial (Home) vs. Catálogo
+  const [activeView, setActiveView] = useState<ActiveView>(getInitialViewFromHash);
+  const [activeNav, setActiveNav] = useState<NavSection>(() =>
+    getInitialViewFromHash() === 'catalog' ? 'categories' : 'home'
+  );
+
   // Estado dos Filtros
   const [filters, setFilters] = useState<FilterState>({
     category: 'all',
@@ -42,6 +61,7 @@ export default function App() {
 
   // Estado de Autenticação / Perfil
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authInitialTab, setAuthInitialTab] = useState<'login' | 'register'>('login');
 
   // Modais de Peça e Provador Virtual
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -53,6 +73,22 @@ export default function App() {
   // Mobile Filter Drawer
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
+  // Sincronização com hash do navegador (voltar/avançar)
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#catalogo' || hash === '#categorias' || hash === '#achados') {
+        setActiveView('catalog');
+        setActiveNav(hash === '#achados' ? 'finds' : 'categories');
+      } else if (hash === '#inicio' || hash === '') {
+        setActiveView('home');
+        setActiveNav('home');
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
   // Conjunto de IDs no carrinho para busca rápida O(1)
   const cartItemsIds = useMemo(() => {
     return new Set(cartItems.map((item) => item.product.id));
@@ -62,6 +98,12 @@ export default function App() {
   const favoriteProducts = useMemo(() => {
     return MOCK_PRODUCTS.filter((product) => favorites.has(product.id));
   }, [favorites]);
+
+  // 4 Achados em Destaque para a Home Editorial
+  const featuredProducts = useMemo(() => {
+    const highlighted = MOCK_PRODUCTS.filter((p) => p.badge === 'Destaque');
+    return (highlighted.length >= 4 ? highlighted : MOCK_PRODUCTS).slice(0, 4);
+  }, []);
 
   // Alternador de Favoritos
   const handleToggleFavorite = (product: Product) => {
@@ -87,7 +129,7 @@ export default function App() {
   // Atualizador parcial de filtros
   const handleFilterChange = (newFilters: Partial<FilterState>) => {
     setFilters((prev) => ({ ...prev, ...newFilters }));
-    setCurrentPage(1); // Volta para primeira página ao mudar filtro
+    setCurrentPage(1);
   };
 
   const handleResetFilters = () => {
@@ -123,38 +165,77 @@ export default function App() {
     setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
   };
 
-  // Filtragem dos Produtos
+  // Navegação entre Início, Catálogo e Seções
+  const goToCatalog = (nav: 'categories' | 'finds' = 'categories') => {
+    setActiveView('catalog');
+    setActiveNav(nav);
+    if (window.location.hash !== '#catalogo') {
+      window.history.pushState(null, '', '#catalogo');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goToHome = (scrollToId?: string, nav: NavSection = 'home') => {
+    setActiveView('home');
+    setActiveNav(nav);
+    if (window.location.hash !== '#inicio') {
+      window.history.pushState(null, '', '#inicio');
+    }
+    if (scrollToId) {
+      setTimeout(() => {
+        const el = document.getElementById(scrollToId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleHeaderNavigate = (section: NavSection) => {
+    if (section === 'home') {
+      goToHome(undefined, 'home');
+    } else if (section === 'about') {
+      goToHome('como-funciona', 'about');
+    } else if (section === 'categories') {
+      goToCatalog('categories');
+    } else if (section === 'finds') {
+      handleFilterChange({ sortBy: 'newest' });
+      goToCatalog('finds');
+    } else if (section === 'impact') {
+      setActiveNav('impact');
+      const impactEl = document.getElementById('impacto');
+      if (impactEl) {
+        impactEl.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
+  // Filtragem dos Produtos (Catálogo)
   const filteredProducts = useMemo(() => {
     return MOCK_PRODUCTS.filter((product) => {
-      // Categoria
       if (filters.category !== 'all' && product.categoryKey !== filters.category) {
         return false;
       }
-      // Preço
       if (product.price < filters.minPrice || product.price > filters.maxPrice) {
         return false;
       }
-      // Tamanho (aceita tamanho padrão PP-XGG ou número)
       if (filters.size && product.size !== filters.size) {
         return false;
       }
-      // Estado de Conservação
       if (filters.condition && product.condition !== filters.condition) {
         return false;
       }
-      // Estilo / Vibe
       if (filters.styleVibe && product.styleVibe !== filters.styleVibe) {
         return false;
       }
-      // Cor
       if (filters.color && product.colorName !== filters.color) {
         return false;
       }
-      // Marca
       if (filters.brand !== 'Todas' && product.brand !== filters.brand) {
         return false;
       }
-      // Busca por texto
       if (filters.searchQuery.trim() !== '') {
         const query = filters.searchQuery.toLowerCase();
         const matchesName = product.name.toLowerCase().includes(query);
@@ -173,7 +254,7 @@ export default function App() {
       if (filters.sortBy === 'price-desc') return b.price - a.price;
       if (filters.sortBy === 'eco-water') return b.ecoImpact.waterSavedLiters - a.ecoImpact.waterSavedLiters;
       if (filters.sortBy === 'newest') return b.id.localeCompare(a.id);
-      return 0; // 'featured' mantém a ordem curada
+      return 0;
     });
   }, [filters]);
 
@@ -184,21 +265,14 @@ export default function App() {
     return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredProducts, currentPage]);
 
-  // Nome da Categoria Atual para o Hero
+  // Nome da Categoria Atual
   const currentCategoryLabel = useMemo(() => {
     const found = CATEGORIES_DATA.find((c) => c.key === filters.category);
     return found ? found.label : 'Todas as Peças';
   }, [filters.category]);
 
-  const handleScrollToCatalog = () => {
-    const catalogEl = document.getElementById('catalogo');
-    if (catalogEl) {
-      catalogEl.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#E9E8F8] text-[#1E293B]">
+    <div className="min-h-screen flex flex-col bg-[#FAF6F0] text-[#261118]">
       
       {/* 1. Navbar Fixa */}
       <Header
@@ -206,114 +280,187 @@ export default function App() {
         onOpenCart={() => setIsCartOpen(true)}
         favoritesCount={favorites.size}
         onOpenFavorites={() => setIsFavoritesOpen(true)}
-        onOpenAuth={() => setIsAuthOpen(true)}
+        onOpenAuth={() => {
+          setAuthInitialTab('login');
+          setIsAuthOpen(true);
+        }}
+        activeSection={activeNav}
+        onNavigate={handleHeaderNavigate}
       />
 
-      {/* 2. Hero Banner Editorial + Impactômetro Global */}
-      <HeroBanner
-        currentCategory={currentCategoryLabel}
-        onExploreClick={handleScrollToCatalog}
-      />
+      {activeView === 'home' ? (
+        /* PÁGINA INICIAL (LANDING PAGE EDITORIAL) */
+        <main id="inicio" className="flex-1">
+          {/* Hero Banner + Impactômetro Global ReVeste */}
+          <HeroBanner
+            onExploreClick={() => goToCatalog('categories')}
+            onDesapegarClick={() => {
+              setAuthInitialTab('register');
+              setIsAuthOpen(true);
+            }}
+          />
 
-      {/* 3. Faixa "Como Funciona o Garimpo Inteligente" (3 cards compactos) */}
-      <div id="como-funciona">
-        <SmartThriftFeatures />
-      </div>
-
-      {/* 4. Seção de Catálogo com Sidebar de Filtros + Grid de Produtos */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
-          
-          {/* Sidebar Desktop */}
-          <div className="hidden lg:block">
-            <FilterSidebar
-              filters={filters}
-              onFilterChange={handleFilterChange}
-              onResetFilters={handleResetFilters}
-              totalProductsCount={filteredProducts.length}
-            />
+          {/* 3 cards "Como Funciona o ReVeste" */}
+          <div id="como-funciona">
+            <SmartThriftFeatures onExploreCatalog={() => goToCatalog('categories')} />
           </div>
 
-          {/* Drawer Mobile Deslizante de Filtros */}
-          {isMobileFilterOpen && (
-            <div className="fixed inset-0 z-50 flex lg:hidden">
-              {/* Backdrop escuro com blur */}
-              <div
-                className="fixed inset-0 bg-[#1E293B]/50 backdrop-blur-sm transition-opacity"
-                onClick={() => setIsMobileFilterOpen(false)}
-              />
-              {/* Painel lateral deslizante */}
-              <div className="relative ml-auto w-full max-w-xs sm:max-w-sm bg-white h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-right duration-300">
-                <div className="p-5 border-b border-[#D8D7EE] bg-[#8DB9F0] text-[#1E293B] flex justify-between items-center">
-                  <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-5 h-5 text-[#1E293B]" />
-                    <span className="font-serif text-xl font-bold text-[#1E293B]">Filtros do Brechó</span>
-                  </div>
+          {/* Vitrine curta de apenas 4 "Achados em Destaque" */}
+          <FeaturedShowcase
+            products={featuredProducts}
+            cartItemsIds={cartItemsIds}
+            favoritesIds={favorites}
+            onAddToCart={handleAddToCart}
+            onToggleFavorite={handleToggleFavorite}
+            onOpenFitting={(prod) => setFittingProduct(prod)}
+            onViewDetails={(prod) => setSelectedProduct(prod)}
+            onViewFullCatalog={() => goToCatalog('categories')}
+          />
+        </main>
+      ) : (
+        /* ABA / ROTA DE CATÁLOGO (SIDEBAR COMPLETA DE FILTROS + GRADE PAGINADA) */
+        <div id="catalogo" className="flex-1 flex flex-col">
+          {/* Cabeçalho Editorial Compacto do Catálogo */}
+          <section className="bg-[#421927] text-[#FAF6F0] py-8 sm:py-10 px-4 sm:px-6 lg:px-8 border-b border-[#2D101A]">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#F8C3CD] mb-3 font-bold">
                   <button
-                    onClick={() => setIsMobileFilterOpen(false)}
-                    className="w-8 h-8 rounded-full bg-white/70 hover:bg-white text-[#1E293B] flex items-center justify-center transition-colors shadow-xs"
-                    aria-label="Fechar filtros"
+                    type="button"
+                    onClick={() => goToHome(undefined, 'home')}
+                    className="hover:underline inline-flex items-center gap-1"
                   >
-                    <X className="w-4 h-4" />
+                    Início
                   </button>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                  <span>Catálogo</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                  <span className="text-[#FAF6F0]">{currentCategoryLabel}</span>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-5">
-                  <FilterSidebar
-                    filters={filters}
-                    onFilterChange={handleFilterChange}
-                    onResetFilters={handleResetFilters}
-                    totalProductsCount={filteredProducts.length}
-                  />
-                </div>
+                <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF6F0] tracking-tight">
+                  Catálogo de Garimpos
+                </h1>
+                <p className="text-xs sm:text-sm text-[#FAF6F0]/80 font-medium mt-1.5 max-w-xl">
+                  Filtre por categoria, faixa de preço, tamanho, conservação e estilo. Todas as peças têm SKU único e medidas aferidas em cm.
+                </p>
+              </div>
 
-                <div className="p-4 border-t border-[#D8D7EE] bg-white sticky bottom-0">
-                  <button
-                    onClick={() => setIsMobileFilterOpen(false)}
-                    className="w-full bg-[#8DB9F0] hover:bg-[#F5B69E] text-[#1E293B] font-bold py-3 rounded-full text-sm transition-colors shadow-xs border border-[#7AA7DE]"
-                  >
-                    Ver {filteredProducts.length} peças encontradas
-                  </button>
+              <div className="flex items-center gap-3">
+                <div className="hidden sm:inline-flex items-center gap-2 bg-[#2D101A]/80 border border-[#F8C3CD]/30 px-4 py-2 rounded-full text-xs font-bold text-[#F8C3CD]">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{filteredProducts.length} garimpos disponíveis</span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => goToHome(undefined, 'home')}
+                  className="inline-flex items-center gap-1.5 bg-transparent hover:bg-[#FAF6F0]/10 text-[#FAF6F0] border border-[#FAF6F0]/40 px-4 py-2 rounded-full text-xs font-bold transition-colors"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Voltar ao Início</span>
+                </button>
               </div>
             </div>
-          )}
+          </section>
 
-          {/* Área de Produtos: Toolbar com Autocomplete + Grid de Cards + Paginação */}
-          <div className="flex-1 w-full">
-            <CatalogToolbar
-              totalCount={filteredProducts.length}
-              searchQuery={filters.searchQuery}
-              onSearchChange={(query) => handleFilterChange({ searchQuery: query })}
-              sortBy={filters.sortBy}
-              onSortChange={(sort) => handleFilterChange({ sortBy: sort })}
-              onToggleMobileFilter={() => setIsMobileFilterOpen(true)}
-            />
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
+            <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
+              
+              {/* Sidebar Desktop */}
+              <div className="hidden lg:block">
+                <FilterSidebar
+                  filters={filters}
+                  onFilterChange={handleFilterChange}
+                  onResetFilters={handleResetFilters}
+                  totalProductsCount={filteredProducts.length}
+                />
+              </div>
 
-            <ProductGrid
-              products={paginatedProducts}
-              cartItemsIds={cartItemsIds}
-              favoritesIds={favorites}
-              onAddToCart={handleAddToCart}
-              onToggleFavorite={handleToggleFavorite}
-              onOpenFitting={(prod) => setFittingProduct(prod)}
-              onViewDetails={(prod) => setSelectedProduct(prod)}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={(page) => setCurrentPage(page)}
-              onResetFilters={handleResetFilters}
-            />
-          </div>
+              {/* Drawer Mobile Deslizante de Filtros */}
+              {isMobileFilterOpen && (
+                <div className="fixed inset-0 z-50 flex lg:hidden">
+                  {/* Backdrop escuro com blur */}
+                  <div
+                    className="fixed inset-0 bg-[#261118]/50 backdrop-blur-sm transition-opacity"
+                    onClick={() => setIsMobileFilterOpen(false)}
+                  />
+                  {/* Painel lateral deslizante */}
+                  <div className="relative ml-auto w-full max-w-xs sm:max-w-sm bg-white h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-right duration-300">
+                    <div className="p-5 border-b border-[#2D101A] bg-[#421927] text-[#FAF6F0] flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <SlidersHorizontal className="w-5 h-5 text-[#F8C3CD]" />
+                        <span className="font-serif text-xl font-bold text-[#FAF6F0]">Filtros do Brechó</span>
+                      </div>
+                      <button
+                        onClick={() => setIsMobileFilterOpen(false)}
+                        className="w-8 h-8 rounded-full bg-[#FAF6F0]/15 hover:bg-[#FAF6F0]/25 text-[#FAF6F0] flex items-center justify-center transition-colors shadow-xs"
+                        aria-label="Fechar filtros"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
 
+                    <div className="flex-1 overflow-y-auto p-5 bg-[#FAF6F0]/40">
+                      <FilterSidebar
+                        filters={filters}
+                        onFilterChange={handleFilterChange}
+                        onResetFilters={handleResetFilters}
+                        totalProductsCount={filteredProducts.length}
+                      />
+                    </div>
+
+                    <div className="p-4 border-t border-[#E8DFD6] bg-white sticky bottom-0">
+                      <button
+                        onClick={() => setIsMobileFilterOpen(false)}
+                        className="w-full bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] font-bold py-3 rounded-full text-sm transition-colors shadow-xs border border-[#F4A6B5]"
+                      >
+                        Ver {filteredProducts.length} peças encontradas
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Área de Produtos: Toolbar com Autocomplete + Grid de Cards + Paginação */}
+              <div className="flex-1 w-full">
+                <CatalogToolbar
+                  totalCount={filteredProducts.length}
+                  searchQuery={filters.searchQuery}
+                  onSearchChange={(query) => handleFilterChange({ searchQuery: query })}
+                  sortBy={filters.sortBy}
+                  onSortChange={(sort) => handleFilterChange({ sortBy: sort })}
+                  onToggleMobileFilter={() => setIsMobileFilterOpen(true)}
+                />
+
+                <ProductGrid
+                  products={paginatedProducts}
+                  cartItemsIds={cartItemsIds}
+                  favoritesIds={favorites}
+                  onAddToCart={handleAddToCart}
+                  onToggleFavorite={handleToggleFavorite}
+                  onOpenFitting={(prod) => setFittingProduct(prod)}
+                  onViewDetails={(prod) => setSelectedProduct(prod)}
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={(page) => setCurrentPage(page)}
+                  onResetFilters={handleResetFilters}
+                />
+              </div>
+
+            </div>
+          </main>
         </div>
-      </main>
+      )}
 
-      {/* 5. Footer Azul Celeste */}
+      {/* Footer Bordô Profundo */}
       <div id="impacto">
-        <Footer />
+        <Footer
+          onNavigateCatalog={() => goToCatalog('categories')}
+          onNavigateAbout={() => goToHome('como-funciona', 'about')}
+        />
       </div>
 
-      {/* 6. Modais Interativos e Gavetas */}
+      {/* Modais Interativos e Gavetas */}
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
@@ -336,6 +483,7 @@ export default function App() {
       <AuthModal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
+        initialTab={authInitialTab}
       />
 
       <VirtualFittingModal
