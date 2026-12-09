@@ -2,13 +2,15 @@ import React from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 interface HeroBannerProps {
-  onExploreClick?: () => void;
-  onDesapegarClick?: () => void;
+  isAuthenticated?: boolean;
+  onEnterSystemClick?: () => void;
+  onExploreFeaturesClick?: () => void;
 }
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
-  onExploreClick,
-  onDesapegarClick,
+  isAuthenticated = false,
+  onEnterSystemClick,
+  onExploreFeaturesClick,
 }) => {
   return (
     <section className="relative bg-[#421927] text-[#FAF6F0] pt-10 sm:pt-14 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[#2D101A]">
@@ -27,7 +29,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         {/* Layout em 2 Colunas Assimétricas */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           
-          {/* Coluna Esquerda (7 cols): Tag, Título Serifado, Subtítulo e CTAs */}
+          {/* Coluna Esquerda (7 cols): Tag, Título Serifado, Resumo e CTAs */}
           <div className="lg:col-span-7 space-y-6">
             
             {/* Tag superior em rosinha claro */}
@@ -43,31 +45,32 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </span>
             </h1>
 
-            {/* Subtítulo apresentando o ReVeste */}
+            {/* Resumo claro do que é o sistema */}
             <p className="text-[#FAF6F0]/90 text-sm sm:text-base lg:text-lg leading-relaxed font-medium max-w-xl">
-              O brechó digital de peças únicas com{' '}
+              O <strong className="text-[#FAF6F0]">ReVeste</strong> é a plataforma de brechó digital para garimpo e venda de peças únicas (SKU 1 de 1) com{' '}
               <strong className="text-[#F8C3CD] font-bold">medidas reais em cm</strong>,{' '}
-              <strong className="text-[#F8C3CD] font-bold">reserva garantida de 15 min</strong> e{' '}
-              <strong className="text-[#F8C3CD] font-bold">frete consolidado</strong> em até 30 dias.
+              <strong className="text-[#F8C3CD] font-bold">reserva segura de 15 min</strong>,{' '}
+              <strong className="text-[#F8C3CD] font-bold">sacolinha de 30 dias</strong> e{' '}
+              <strong className="text-[#F8C3CD] font-bold">custódia Escrow</strong>.
             </p>
 
-            {/* Dois botões: Explorar Garimpos + Quero Desapegar */}
+            {/* Dois botões: Entrar no Sistema + Conhecer Funcionalidades */}
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <button
                 type="button"
-                onClick={onExploreClick}
+                onClick={onEnterSystemClick}
                 className="inline-flex items-center justify-center gap-2.5 bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] px-7 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all duration-200 shadow-md hover:shadow-lg active:scale-95 group border border-[#F4A6B5]"
               >
-                <span>Explorar Garimpos</span>
+                <span>{isAuthenticated ? 'Acessar Sistema' : 'Entrar no Sistema'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform text-[#33101C]" />
               </button>
 
               <button
                 type="button"
-                onClick={onDesapegarClick}
+                onClick={onExploreFeaturesClick}
                 className="inline-flex items-center justify-center gap-2 bg-transparent hover:bg-[#FAF6F0]/10 text-[#FAF6F0] border border-[#FAF6F0]/70 hover:border-[#FAF6F0] px-7 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all duration-200 active:scale-95"
               >
-                <span>Quero Desapegar</span>
+                <span>Conhecer Funcionalidades</span>
               </button>
             </div>
 
@@ -91,7 +94,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               
               {/* Grid assimétrico das 2 fotos editoriais */}
               <div className="grid grid-cols-2 gap-4 items-center">
-                {/* Foto 1 (Mais alta à esquerda) */}
                 <div className="relative rounded-3xl overflow-hidden border-2 border-[#F8C3CD]/35 shadow-modal aspect-[3/4] bg-[#2D101A]">
                   <img
                     src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"
@@ -104,7 +106,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   </span>
                 </div>
 
-                {/* Foto 2 (Deslocada para baixo à direita) */}
                 <div className="relative rounded-3xl overflow-hidden border-2 border-[#FAF6F0]/25 shadow-modal aspect-[3/4] translate-y-6 bg-[#2D101A]">
                   <img
                     src="https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80"
@@ -118,17 +119,17 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 </div>
               </div>
 
-              {/* Micro-card Flutuante 1: Reserva segura */}
+              {/* Micro-card Flutuante 1 */}
               <div className="absolute -top-2 left-2 sm:-left-4 bg-[#2D101A]/85 backdrop-blur-md text-[#FAF6F0] border border-[#F8C3CD]/40 px-3.5 py-2 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-20">
                 <span>⏱️ Reserva segura: 14:59</span>
               </div>
 
-              {/* Micro-card Flutuante 2: Fit Finder */}
+              {/* Micro-card Flutuante 2 */}
               <div className="absolute top-1/2 -right-2 sm:-right-5 -translate-y-1/2 bg-[#FAF6F0]/90 backdrop-blur-md text-[#261118] border border-[#E8DFD6] px-3.5 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-20 max-w-[230px]">
                 <span>📏 98% Caimento Ideal (Fit Finder)</span>
               </div>
 
-              {/* Micro-card Flutuante 3: Eco-Impacto */}
+              {/* Micro-card Flutuante 3 */}
               <div className="absolute -bottom-3 left-6 sm:left-8 bg-[#2D4A3E]/90 backdrop-blur-md text-[#FAF6F0] border border-[#EAF0EC]/30 px-3.5 py-2 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-20">
                 <span>💧 Poupa 7.500L de água</span>
               </div>

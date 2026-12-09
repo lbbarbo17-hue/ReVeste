@@ -1,21 +1,21 @@
 import React from 'react';
-import { Sparkles, ShieldCheck, RefreshCw, Leaf } from 'lucide-react';
-import { PageRoute } from './Header';
+import { Clock, ShieldCheck, RefreshCw, Lock } from 'lucide-react';
 
 interface FooterProps {
-  onNavigate?: (page: PageRoute) => void;
+  onGoToLanding?: () => void;
+  onGoToFeatures?: () => void;
+  onGoToLoginOrSystem?: () => void;
+  isAuthenticated?: boolean;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
-  const handleLinkClick = (e: React.MouseEvent, page: PageRoute) => {
-    if (onNavigate) {
-      e.preventDefault();
-      onNavigate(page);
-    }
-  };
-
+export const Footer: React.FC<FooterProps> = ({
+  onGoToLanding,
+  onGoToFeatures,
+  onGoToLoginOrSystem,
+  isAuthenticated = false,
+}) => {
   return (
-    <footer className="bg-[#421927] text-[#FAF6F0] mt-20 pt-16 pb-12 border-t border-[#2D101A] relative overflow-hidden">
+    <footer className="bg-[#421927] text-[#FAF6F0] mt-16 pt-16 pb-12 border-t border-[#2D101A] relative overflow-hidden">
       
       {/* Detalhes de Fundo Geométrico */}
       <div className="absolute -bottom-10 -right-10 pointer-events-none opacity-10 text-[#F8C3CD]">
@@ -40,9 +40,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* 4 Pilares de Confiança do Brechó */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-10 border-b border-[#FAF6F0]/15 text-center">
           <div className="flex flex-col items-center">
-            <Sparkles className="w-6 h-6 text-[#F8C3CD] mb-2" />
-            <h5 className="font-bold text-sm mb-1 text-[#FAF6F0]">100% SKU Único</h5>
-            <p className="text-xs text-[#FAF6F0]/80 font-medium">Sem risco de peças duplicadas.</p>
+            <Clock className="w-6 h-6 text-[#F8C3CD] mb-2" />
+            <h5 className="font-bold text-sm mb-1 text-[#FAF6F0]">Reserva de 15 Min</h5>
+            <p className="text-xs text-[#FAF6F0]/80 font-medium">Garante sua peça enquanto você paga.</p>
           </div>
           <div className="flex flex-col items-center">
             <RefreshCw className="w-6 h-6 text-[#F8C3CD] mb-2" />
@@ -55,9 +55,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <p className="text-xs text-[#FAF6F0]/80 font-medium">Medidas em centímetros reais.</p>
           </div>
           <div className="flex flex-col items-center">
-            <Leaf className="w-6 h-6 text-[#F8C3CD] mb-2" />
-            <h5 className="font-bold text-sm mb-1 text-[#FAF6F0]">Impacto Monitorado</h5>
-            <p className="text-xs text-[#FAF6F0]/80 font-medium">Saiba quanto de água você poupou.</p>
+            <Lock className="w-6 h-6 text-[#F8C3CD] mb-2" />
+            <h5 className="font-bold text-sm mb-1 text-[#FAF6F0]">Pagamento Protegido</h5>
+            <p className="text-xs text-[#FAF6F0]/80 font-medium">Só libera para o brechó após a entrega.</p>
           </div>
         </div>
 
@@ -65,13 +65,24 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 py-10 text-sm">
           <div>
             <h6 className="font-bold text-xs uppercase tracking-wider text-[#F8C3CD] mb-4">
-              Navegação
+              Fluxo do Sistema
             </h6>
             <ul className="space-y-2.5 text-xs text-[#FAF6F0]/90 font-semibold">
-              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Página Inicial</a></li>
-              <li><a href="#catalogo" onClick={(e) => handleLinkClick(e, 'catalog')} className="hover:text-[#F8C3CD] hover:underline transition-all">Catálogo de Garimpos</a></li>
-              <li><a href="#provador-virtual" onClick={(e) => handleLinkClick(e, 'fitting')} className="hover:text-[#F8C3CD] hover:underline transition-all">Provador Virtual (cm)</a></li>
-              <li><a href="#quero-desapegar" onClick={(e) => handleLinkClick(e, 'sell')} className="hover:text-[#F8C3CD] hover:underline transition-all">Quero Desapegar e Vender</a></li>
+              <li>
+                <button type="button" onClick={onGoToLanding} className="hover:text-[#F8C3CD] hover:underline transition-all">
+                  1. Landing Page (Início)
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={onGoToFeatures} className="hover:text-[#F8C3CD] hover:underline transition-all">
+                  Funcionalidades da Plataforma
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={onGoToLoginOrSystem} className="hover:text-[#F8C3CD] hover:underline transition-all">
+                  {isAuthenticated ? '3. Área de Funcionalidades' : '2. Entrar no Sistema'}
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -80,22 +91,22 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Transparência
             </h6>
             <ul className="space-y-2.5 text-xs text-[#FAF6F0]/90 font-semibold">
-              <li><a href="#provador-virtual" onClick={(e) => handleLinkClick(e, 'fitting')} className="hover:text-[#F8C3CD] hover:underline transition-all">Nossa Metodologia de Medição</a></li>
-              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Critérios de Curadoria &amp; Higienização</a></li>
-              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Relatório de Impacto Ambiental</a></li>
-              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Custódia Segura (Escrow)</a></li>
+              <li><button type="button" onClick={onGoToFeatures} className="hover:text-[#F8C3CD] hover:underline transition-all">Metodologia de Medição (cm)</button></li>
+              <li><button type="button" onClick={onGoToFeatures} className="hover:text-[#F8C3CD] hover:underline transition-all">Curadoria &amp; Higienização</button></li>
+              <li><button type="button" onClick={onGoToLanding} className="hover:text-[#F8C3CD] hover:underline transition-all">Impactômetro Global</button></li>
+              <li><button type="button" onClick={onGoToFeatures} className="hover:text-[#F8C3CD] hover:underline transition-all">Custódia Segura (Escrow)</button></li>
             </ul>
           </div>
 
           <div>
             <h6 className="font-bold text-xs uppercase tracking-wider text-[#F8C3CD] mb-4">
-              Ajuda &amp; Suporte
+              Módulos
             </h6>
             <ul className="space-y-2.5 text-xs text-[#FAF6F0]/90 font-semibold">
-              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Regras da Sacolinha Turbinada</a></li>
-              <li><a href="#catalogo" onClick={(e) => handleLinkClick(e, 'catalog')} className="hover:text-[#F8C3CD] hover:underline transition-all">Explorar Peças Únicas</a></li>
-              <li><a href="#quero-desapegar" onClick={(e) => handleLinkClick(e, 'sell')} className="hover:text-[#F8C3CD] hover:underline transition-all">Cadastrar Meu Brechó</a></li>
-              <li><a href="#provador-virtual" onClick={(e) => handleLinkClick(e, 'fitting')} className="hover:text-[#F8C3CD] hover:underline transition-all">Configurar Minhas Medidas</a></li>
+              <li><button type="button" onClick={onGoToLoginOrSystem} className="hover:text-[#F8C3CD] hover:underline transition-all">Catálogo de Peças Únicas</button></li>
+              <li><button type="button" onClick={onGoToLoginOrSystem} className="hover:text-[#F8C3CD] hover:underline transition-all">Provador Virtual</button></li>
+              <li><button type="button" onClick={onGoToLoginOrSystem} className="hover:text-[#F8C3CD] hover:underline transition-all">Sacolinha de 30 Dias</button></li>
+              <li><button type="button" onClick={onGoToLoginOrSystem} className="hover:text-[#F8C3CD] hover:underline transition-all">Desapegar / Gestão</button></li>
             </ul>
           </div>
 
