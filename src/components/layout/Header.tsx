@@ -1,7 +1,7 @@
 import React from 'react';
 import { ShoppingBag, User, Sparkles, Heart } from 'lucide-react';
 
-export type NavSection = 'home' | 'about' | 'categories' | 'finds' | 'impact';
+export type PageRoute = 'home' | 'catalog' | 'fitting' | 'sell';
 
 interface HeaderProps {
   cartCount: number;
@@ -9,9 +9,16 @@ interface HeaderProps {
   favoritesCount?: number;
   onOpenFavorites?: () => void;
   onOpenAuth?: () => void;
-  activeSection?: NavSection;
-  onNavigate?: (section: NavSection) => void;
+  activePage?: PageRoute;
+  onNavigate?: (page: PageRoute) => void;
 }
+
+const NAV_ITEMS: { key: PageRoute; label: string; href: string }[] = [
+  { key: 'home', label: 'Início', href: '#inicio' },
+  { key: 'catalog', label: 'Catálogo', href: '#catalogo' },
+  { key: 'fitting', label: 'Provador Virtual', href: '#provador-virtual' },
+  { key: 'sell', label: 'Quero Desapegar', href: '#quero-desapegar' },
+];
 
 export const Header: React.FC<HeaderProps> = ({
   cartCount,
@@ -19,18 +26,18 @@ export const Header: React.FC<HeaderProps> = ({
   favoritesCount = 0,
   onOpenFavorites,
   onOpenAuth,
-  activeSection = 'home',
+  activePage = 'home',
   onNavigate,
 }) => {
-  const handleNavClick = (e: React.MouseEvent, section: NavSection) => {
+  const handleNavClick = (e: React.MouseEvent, page: PageRoute) => {
     e.preventDefault();
     if (onNavigate) {
-      onNavigate(section);
+      onNavigate(page);
     }
   };
 
   const navLinkClass = (isActive: boolean) =>
-    `px-4 py-2 text-sm rounded-full transition-all duration-200 flex items-center gap-1.5 ${
+    `px-4 py-2 text-sm rounded-full transition-all duration-200 whitespace-nowrap ${
       isActive
         ? 'bg-[#F8C3CD]/20 text-[#F8C3CD] font-bold border border-[#F8C3CD]/40 shadow-xs'
         : 'text-[#FAF6F0] font-semibold hover:bg-[#FAF6F0]/10 hover:text-[#F8C3CD] border border-transparent'
@@ -44,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
         <a
           href="#inicio"
           onClick={(e) => handleNavClick(e, 'home')}
-          className="flex items-center gap-3 group"
+          className="flex items-center gap-3 group flex-shrink-0"
         >
           <div className="w-10 h-10 rounded-full bg-[#F8C3CD] flex items-center justify-center text-[#33101C] shadow-sm group-hover:bg-[#F4A6B5] transition-colors">
             <Sparkles className="w-5 h-5 text-[#33101C]" />
@@ -59,51 +66,26 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </a>
 
-        {/* Menu central em pílula translúcida */}
+        {/* Menu central padronizado com 4 páginas independentes */}
         <nav
           aria-label="Navegação principal"
           className="hidden lg:flex items-center gap-1 bg-[#2D101A]/60 p-1.5 rounded-full border border-[#FAF6F0]/15 backdrop-blur-sm"
         >
-          <a
-            href="#inicio"
-            onClick={(e) => handleNavClick(e, 'home')}
-            className={navLinkClass(activeSection === 'home')}
-          >
-            Início
-          </a>
-          <a
-            href="#como-funciona"
-            onClick={(e) => handleNavClick(e, 'about')}
-            className={navLinkClass(activeSection === 'about')}
-          >
-            Sobre
-          </a>
-          <a
-            href="#catalogo"
-            onClick={(e) => handleNavClick(e, 'categories')}
-            className={navLinkClass(activeSection === 'categories')}
-          >
-            <span className="w-2 h-2 rounded-full bg-[#F8C3CD]" />
-            Categorias
-          </a>
-          <a
-            href="#catalogo"
-            onClick={(e) => handleNavClick(e, 'finds')}
-            className={navLinkClass(activeSection === 'finds')}
-          >
-            Achados
-          </a>
-          <a
-            href="#impacto"
-            onClick={(e) => handleNavClick(e, 'impact')}
-            className={navLinkClass(activeSection === 'impact')}
-          >
-            Economia Circular
-          </a>
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.key}
+              href={item.href}
+              onClick={(e) => handleNavClick(e, item.key)}
+              aria-current={activePage === item.key ? 'page' : undefined}
+              className={navLinkClass(activePage === item.key)}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
-        {/* Ações à direita: Favoritos, Perfil/Entrar e botão Sacolinha em Rosinha Claro */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Ações à direita: Favoritos, Perfil/Entrar e Sacolinha */}
+        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           
           {/* Favoritos com contador */}
           <button
@@ -151,44 +133,26 @@ export const Header: React.FC<HeaderProps> = ({
 
       </div>
 
-      {/* Navegação mobile compacta */}
-      <div className="lg:hidden border-t border-[#FAF6F0]/10 bg-[#2D101A]/70 px-4 py-2 flex items-center justify-center gap-2 overflow-x-auto">
-        <button
-          type="button"
-          onClick={(e) => handleNavClick(e, 'home')}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
-            activeSection === 'home' || activeSection === 'about'
-              ? 'bg-[#F8C3CD]/20 text-[#F8C3CD] border border-[#F8C3CD]/40'
-              : 'text-[#FAF6F0]/85 hover:text-[#F8C3CD]'
-          }`}
-        >
-          Início
-        </button>
-        <button
-          type="button"
-          onClick={(e) => handleNavClick(e, 'categories')}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
-            activeSection === 'categories' || activeSection === 'finds'
-              ? 'bg-[#F8C3CD]/20 text-[#F8C3CD] border border-[#F8C3CD]/40'
-              : 'text-[#FAF6F0]/85 hover:text-[#F8C3CD]'
-          }`}
-        >
-          Catálogo
-        </button>
-        <button
-          type="button"
-          onClick={(e) => handleNavClick(e, 'about')}
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap text-[#FAF6F0]/85 hover:text-[#F8C3CD] transition-colors"
-        >
-          Como Funciona
-        </button>
-        <button
-          type="button"
-          onClick={(e) => handleNavClick(e, 'impact')}
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap text-[#FAF6F0]/85 hover:text-[#F8C3CD] transition-colors"
-        >
-          Impacto
-        </button>
+      {/* Navegação mobile compacta com as mesmas 4 páginas */}
+      <div className="lg:hidden border-t border-[#FAF6F0]/10 bg-[#2D101A]/70 px-3 py-2 flex items-center justify-center gap-1.5 overflow-x-auto">
+        {NAV_ITEMS.map((item) => {
+          const isActive = activePage === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={(e) => handleNavClick(e, item.key)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors ${
+                isActive
+                  ? 'bg-[#F8C3CD]/20 text-[#F8C3CD] font-bold border border-[#F8C3CD]/40'
+                  : 'text-[#FAF6F0]/85 font-semibold hover:text-[#F8C3CD] border border-transparent'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
     </header>
   );

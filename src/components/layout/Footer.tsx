@@ -1,26 +1,16 @@
 import React from 'react';
 import { Sparkles, ShieldCheck, RefreshCw, Leaf } from 'lucide-react';
+import { PageRoute } from './Header';
 
 interface FooterProps {
-  onNavigateCatalog?: () => void;
-  onNavigateAbout?: () => void;
+  onNavigate?: (page: PageRoute) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({
-  onNavigateCatalog,
-  onNavigateAbout,
-}) => {
-  const handleCatalogClick = (e: React.MouseEvent) => {
-    if (onNavigateCatalog) {
+export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const handleLinkClick = (e: React.MouseEvent, page: PageRoute) => {
+    if (onNavigate) {
       e.preventDefault();
-      onNavigateCatalog();
-    }
-  };
-
-  const handleAboutClick = (e: React.MouseEvent) => {
-    if (onNavigateAbout) {
-      e.preventDefault();
-      onNavigateAbout();
+      onNavigate(page);
     }
   };
 
@@ -78,10 +68,10 @@ export const Footer: React.FC<FooterProps> = ({
               Navegação
             </h6>
             <ul className="space-y-2.5 text-xs text-[#FAF6F0]/90 font-semibold">
-              <li><a href="#catalogo" onClick={handleCatalogClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Novidades do Brechó</a></li>
-              <li><a href="#catalogo" onClick={handleCatalogClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Peças com Selo Vintage</a></li>
-              <li><a href="#catalogo" onClick={handleCatalogClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Garimpos em Promoção</a></li>
-              <li><a href="#catalogo" onClick={handleCatalogClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Quero Desapegar e Vender</a></li>
+              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Página Inicial</a></li>
+              <li><a href="#catalogo" onClick={(e) => handleLinkClick(e, 'catalog')} className="hover:text-[#F8C3CD] hover:underline transition-all">Catálogo de Garimpos</a></li>
+              <li><a href="#provador-virtual" onClick={(e) => handleLinkClick(e, 'fitting')} className="hover:text-[#F8C3CD] hover:underline transition-all">Provador Virtual (cm)</a></li>
+              <li><a href="#quero-desapegar" onClick={(e) => handleLinkClick(e, 'sell')} className="hover:text-[#F8C3CD] hover:underline transition-all">Quero Desapegar e Vender</a></li>
             </ul>
           </div>
 
@@ -90,10 +80,10 @@ export const Footer: React.FC<FooterProps> = ({
               Transparência
             </h6>
             <ul className="space-y-2.5 text-xs text-[#FAF6F0]/90 font-semibold">
-              <li><a href="#como-funciona" onClick={handleAboutClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Nossa Metodologia de Medição</a></li>
-              <li><a href="#como-funciona" onClick={handleAboutClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Critérios de Curadoria &amp; Higienização</a></li>
-              <li><a href="#impacto" className="hover:text-[#F8C3CD] hover:underline transition-all">Relatório de Impacto Ambiental</a></li>
-              <li><a href="#como-funciona" onClick={handleAboutClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Custódia Segura (Escrow)</a></li>
+              <li><a href="#provador-virtual" onClick={(e) => handleLinkClick(e, 'fitting')} className="hover:text-[#F8C3CD] hover:underline transition-all">Nossa Metodologia de Medição</a></li>
+              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Critérios de Curadoria &amp; Higienização</a></li>
+              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Relatório de Impacto Ambiental</a></li>
+              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Custódia Segura (Escrow)</a></li>
             </ul>
           </div>
 
@@ -102,10 +92,10 @@ export const Footer: React.FC<FooterProps> = ({
               Ajuda &amp; Suporte
             </h6>
             <ul className="space-y-2.5 text-xs text-[#FAF6F0]/90 font-semibold">
-              <li><a href="#como-funciona" onClick={handleAboutClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Regras da Sacolinha Turbinada</a></li>
-              <li><a href="#como-funciona" onClick={handleAboutClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Rastreamento de Pedido</a></li>
-              <li><a href="#como-funciona" onClick={handleAboutClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Política de Devolução Fácil</a></li>
-              <li><a href="#como-funciona" onClick={handleAboutClick} className="hover:text-[#F8C3CD] hover:underline transition-all">Fale com a Curadoria</a></li>
+              <li><a href="#inicio" onClick={(e) => handleLinkClick(e, 'home')} className="hover:text-[#F8C3CD] hover:underline transition-all">Regras da Sacolinha Turbinada</a></li>
+              <li><a href="#catalogo" onClick={(e) => handleLinkClick(e, 'catalog')} className="hover:text-[#F8C3CD] hover:underline transition-all">Explorar Peças Únicas</a></li>
+              <li><a href="#quero-desapegar" onClick={(e) => handleLinkClick(e, 'sell')} className="hover:text-[#F8C3CD] hover:underline transition-all">Cadastrar Meu Brechó</a></li>
+              <li><a href="#provador-virtual" onClick={(e) => handleLinkClick(e, 'fitting')} className="hover:text-[#F8C3CD] hover:underline transition-all">Configurar Minhas Medidas</a></li>
             </ul>
           </div>
 

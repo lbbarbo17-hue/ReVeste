@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Product } from '../../types/product';
 import { X, Ruler, Sparkles, CheckCircle2, AlertTriangle } from 'lucide-react';
 
@@ -7,6 +7,7 @@ interface VirtualFittingModalProps {
   onClose: () => void;
   onAddToCart: (product: Product) => void;
   isInCart: boolean;
+  initialMeasurements?: { bust: number; waist: number; hips: number };
 }
 
 export const VirtualFittingModal: React.FC<VirtualFittingModalProps> = ({
@@ -14,10 +15,19 @@ export const VirtualFittingModal: React.FC<VirtualFittingModalProps> = ({
   onClose,
   onAddToCart,
   isInCart,
+  initialMeasurements,
 }) => {
-  const [userBust, setUserBust] = useState<number>(90);
-  const [userWaist, setUserWaist] = useState<number>(74);
-  const [userHips, setUserHips] = useState<number>(98);
+  const [userBust, setUserBust] = useState<number>(initialMeasurements?.bust ?? 90);
+  const [userWaist, setUserWaist] = useState<number>(initialMeasurements?.waist ?? 74);
+  const [userHips, setUserHips] = useState<number>(initialMeasurements?.hips ?? 98);
+
+  useEffect(() => {
+    if (initialMeasurements) {
+      setUserBust(initialMeasurements.bust);
+      setUserWaist(initialMeasurements.waist);
+      setUserHips(initialMeasurements.hips);
+    }
+  }, [initialMeasurements, product]);
 
   if (!product) return null;
 

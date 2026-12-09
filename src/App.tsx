@@ -1,9 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
 import { X, SlidersHorizontal, ChevronRight, ArrowLeft, Sparkles } from 'lucide-react';
-import { Header, NavSection } from './components/layout/Header';
+import { Header, PageRoute } from './components/layout/Header';
 import { HeroBanner } from './components/layout/HeroBanner';
+import { ImpactometerBand } from './components/home/ImpactometerBand';
 import { SmartThriftFeatures } from './components/home/SmartThriftFeatures';
 import { FeaturedShowcase } from './components/home/FeaturedShowcase';
+import { VirtualFittingAndEcoSection } from './components/home/VirtualFittingAndEcoSection';
+import { ConversionBanner } from './components/home/ConversionBanner';
+import { VirtualFittingPage, UserMeasurements } from './components/pages/VirtualFittingPage';
+import { SellPage } from './components/pages/SellPage';
 import { Footer } from './components/layout/Footer';
 import { FilterSidebar } from './components/catalog/FilterSidebar';
 import { CatalogToolbar } from './components/catalog/CatalogToolbar';
@@ -18,26 +23,35 @@ import { Product, CartItem, FilterState } from './types/product';
 
 const ITEMS_PER_PAGE = 6;
 
-type ActiveView = 'home' | 'catalog';
+const HASH_BY_PAGE: Record<PageRoute, string> = {
+  home: '#inicio',
+  catalog: '#catalogo',
+  fitting: '#provador-virtual',
+  sell: '#quero-desapegar',
+};
 
-function getInitialViewFromHash(): ActiveView {
+function getPageFromHash(): PageRoute {
   if (typeof window !== 'undefined') {
     const hash = window.location.hash.toLowerCase();
-    if (hash === '#catalogo' || hash === '#categorias' || hash === '#achados') {
-      return 'catalog';
-    }
+    if (hash === '#catalogo') return 'catalog';
+    if (hash === '#provador-virtual') return 'fitting';
+    if (hash === '#quero-desapegar') return 'sell';
   }
   return 'home';
 }
 
 export default function App() {
-  // Separação de Página Inicial (Home) vs. Catálogo
-  const [activeView, setActiveView] = useState<ActiveView>(getInitialViewFromHash);
-  const [activeNav, setActiveNav] = useState<NavSection>(() =>
-    getInitialViewFromHash() === 'catalog' ? 'categories' : 'home'
-  );
+  // Roteamento estrito entre as 4 páginas independentes
+  const [activePage, setActivePage] = useState<PageRoute>(getPageFromHash);
 
-  // Estado dos Filtros
+  // Perfil de medidas corporais do usuário (compartilhado entre Provador Virtual e Modal)
+  const [userMeasurements, setUserMeasurements] = useState<UserMeasurements>({
+    bust: 90,
+    waist: 72,
+    hips: 98,
+  });
+
+  // Estado dos Filtros (exclusivo da página de Catálogo)
   const [filters, setFilters] = useState<FilterState>({
     category: 'all',
     minPrice: 30,
@@ -67,27 +81,31 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [fittingProduct, setFittingProduct] = useState<Product | null>(null);
 
-  // Paginação
+  // Paginação (exclusivo do Catálogo)
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Mobile Filter Drawer
+  // Mobile Filter Drawer (exclusivo do Catálogo)
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   // Sincronização com hash do navegador (voltar/avançar)
   useEffect(() => {
     const handleHashChange = () => {
-      const hash = window.location.hash.toLowerCase();
-      if (hash === '#catalogo' || hash === '#categorias' || hash === '#achados') {
-        setActiveView('catalog');
-        setActiveNav(hash === '#achados' ? 'finds' : 'categories');
-      } else if (hash === '#inicio' || hash === '') {
-        setActiveView('home');
-        setActiveNav('home');
-      }
+      setActivePage(getPageFromHash());
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  // Navegação unificada entre as 4 páginas
+  const navigateTo = (page: PageRoute) => {
+    setActivePage(page);
+    setIsMobileFilterOpen(false);
+    const targetHash = HASH_BY_PAGE[page];
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Conjunto de IDs no carrinho para busca rápida O(1)
   const cartItemsIds = useMemo(() => {
@@ -99,11 +117,12 @@ export default function App() {
     return MOCK_PRODUCTS.filter((product) => favorites.has(product.id));
   }, [favorites]);
 
-  // 4 Achados em Destaque para a Home Editorial
-  const featuredProducts = useMemo(() => {
-    const highlighted = MOCK_PRODUCTS.filter((p) => p.badge === 'Destaque');
-    return (highlighted.length >= 4 ? highlighted : MOCK_PRODUCTS).slice(0, 4);
+  // 4 peças recém-chegadas para a vitrine curta da Home
+  const recentProducts = useMemo(() => {
+    return MOCK_PRODUCTS.slice(0, 4);
   }, []);
+
+  const totalCatalogCount = CATEGORIES_DATA[0]?.count ?? MOCK_PRODUCTS.length;
 
   // Alternador de Favoritos
   const handleToggleFavorite = (product: Product) => {
@@ -165,53 +184,6 @@ export default function App() {
     setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
   };
 
-  // Navegação entre Início, Catálogo e Seções
-  const goToCatalog = (nav: 'categories' | 'finds' = 'categories') => {
-    setActiveView('catalog');
-    setActiveNav(nav);
-    if (window.location.hash !== '#catalogo') {
-      window.history.pushState(null, '', '#catalogo');
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const goToHome = (scrollToId?: string, nav: NavSection = 'home') => {
-    setActiveView('home');
-    setActiveNav(nav);
-    if (window.location.hash !== '#inicio') {
-      window.history.pushState(null, '', '#inicio');
-    }
-    if (scrollToId) {
-      setTimeout(() => {
-        const el = document.getElementById(scrollToId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 60);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  const handleHeaderNavigate = (section: NavSection) => {
-    if (section === 'home') {
-      goToHome(undefined, 'home');
-    } else if (section === 'about') {
-      goToHome('como-funciona', 'about');
-    } else if (section === 'categories') {
-      goToCatalog('categories');
-    } else if (section === 'finds') {
-      handleFilterChange({ sortBy: 'newest' });
-      goToCatalog('finds');
-    } else if (section === 'impact') {
-      setActiveNav('impact');
-      const impactEl = document.getElementById('impacto');
-      if (impactEl) {
-        impactEl.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
-
   // Filtragem dos Produtos (Catálogo)
   const filteredProducts = useMemo(() => {
     return MOCK_PRODUCTS.filter((product) => {
@@ -258,7 +230,7 @@ export default function App() {
     });
   }, [filters]);
 
-  // Paginação dos Produtos
+  // Paginação dos Produtos (Catálogo)
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
   const paginatedProducts = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -274,7 +246,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF6F0] text-[#261118]">
       
-      {/* 1. Navbar Fixa */}
+      {/* Navbar Padronizada com 4 Páginas Independentes */}
       <Header
         cartCount={cartItems.length}
         onOpenCart={() => setIsCartOpen(true)}
@@ -284,50 +256,61 @@ export default function App() {
           setAuthInitialTab('login');
           setIsAuthOpen(true);
         }}
-        activeSection={activeNav}
-        onNavigate={handleHeaderNavigate}
+        activePage={activePage}
+        onNavigate={navigateTo}
       />
 
-      {activeView === 'home' ? (
-        /* PÁGINA INICIAL (LANDING PAGE EDITORIAL) */
+      {/* Renderização Condicional Estrita por Página */}
+      {activePage === 'home' && (
         <main id="inicio" className="flex-1">
-          {/* Hero Banner + Impactômetro Global ReVeste */}
+          {/* 1. Hero Banner */}
           <HeroBanner
-            onExploreClick={() => goToCatalog('categories')}
-            onDesapegarClick={() => {
-              setAuthInitialTab('register');
-              setIsAuthOpen(true);
-            }}
+            onExploreClick={() => navigateTo('catalog')}
+            onDesapegarClick={() => navigateTo('sell')}
           />
 
-          {/* 3 cards "Como Funciona o ReVeste" */}
-          <div id="como-funciona">
-            <SmartThriftFeatures onExploreCatalog={() => goToCatalog('categories')} />
-          </div>
+          {/* 2. Impactômetro Global ReVeste */}
+          <ImpactometerBand />
 
-          {/* Vitrine curta de apenas 4 "Achados em Destaque" */}
+          {/* 3. Como o ReVeste Transforma o Garimpo */}
+          <SmartThriftFeatures onExploreCatalog={() => navigateTo('catalog')} />
+
+          {/* 4. Vitrine Curta: 4 Achados Recém-Chegados */}
           <FeaturedShowcase
-            products={featuredProducts}
+            products={recentProducts}
+            totalCatalogCount={totalCatalogCount}
             cartItemsIds={cartItemsIds}
             favoritesIds={favorites}
             onAddToCart={handleAddToCart}
             onToggleFavorite={handleToggleFavorite}
             onOpenFitting={(prod) => setFittingProduct(prod)}
             onViewDetails={(prod) => setSelectedProduct(prod)}
-            onViewFullCatalog={() => goToCatalog('categories')}
+            onViewFullCatalog={() => navigateTo('catalog')}
+          />
+
+          {/* 5. Preview do Provador Virtual & Certificado Verde */}
+          <VirtualFittingAndEcoSection
+            onConfigureMeasurements={() => navigateTo('fitting')}
+          />
+
+          {/* 6. CTA Final */}
+          <ConversionBanner
+            onStartShopping={() => navigateTo('catalog')}
+            onRegisterThrift={() => navigateTo('sell')}
           />
         </main>
-      ) : (
-        /* ABA / ROTA DE CATÁLOGO (SIDEBAR COMPLETA DE FILTROS + GRADE PAGINADA) */
+      )}
+
+      {activePage === 'catalog' && (
         <div id="catalogo" className="flex-1 flex flex-col">
-          {/* Cabeçalho Editorial Compacto do Catálogo */}
+          {/* Cabeçalho Compacto do Catálogo */}
           <section className="bg-[#421927] text-[#FAF6F0] py-8 sm:py-10 px-4 sm:px-6 lg:px-8 border-b border-[#2D101A]">
             <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#F8C3CD] mb-3 font-bold">
                   <button
                     type="button"
-                    onClick={() => goToHome(undefined, 'home')}
+                    onClick={() => navigateTo('home')}
                     className="hover:underline inline-flex items-center gap-1"
                   >
                     Início
@@ -353,7 +336,7 @@ export default function App() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => goToHome(undefined, 'home')}
+                  onClick={() => navigateTo('home')}
                   className="inline-flex items-center gap-1.5 bg-transparent hover:bg-[#FAF6F0]/10 text-[#FAF6F0] border border-[#FAF6F0]/40 px-4 py-2 rounded-full text-xs font-bold transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -379,12 +362,10 @@ export default function App() {
               {/* Drawer Mobile Deslizante de Filtros */}
               {isMobileFilterOpen && (
                 <div className="fixed inset-0 z-50 flex lg:hidden">
-                  {/* Backdrop escuro com blur */}
                   <div
                     className="fixed inset-0 bg-[#261118]/50 backdrop-blur-sm transition-opacity"
                     onClick={() => setIsMobileFilterOpen(false)}
                   />
-                  {/* Painel lateral deslizante */}
                   <div className="relative ml-auto w-full max-w-xs sm:max-w-sm bg-white h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-right duration-300">
                     <div className="p-5 border-b border-[#2D101A] bg-[#421927] text-[#FAF6F0] flex justify-between items-center">
                       <div className="flex items-center gap-2">
@@ -452,12 +433,29 @@ export default function App() {
         </div>
       )}
 
-      {/* Footer Bordô Profundo */}
-      <div id="impacto">
-        <Footer
-          onNavigateCatalog={() => goToCatalog('categories')}
-          onNavigateAbout={() => goToHome('como-funciona', 'about')}
+      {activePage === 'fitting' && (
+        <VirtualFittingPage
+          products={MOCK_PRODUCTS}
+          userMeasurements={userMeasurements}
+          onUpdateMeasurements={setUserMeasurements}
+          cartItemsIds={cartItemsIds}
+          onAddToCart={handleAddToCart}
+          onViewDetails={(prod) => setSelectedProduct(prod)}
+          onExploreCatalog={() => navigateTo('catalog')}
+          onBackHome={() => navigateTo('home')}
         />
+      )}
+
+      {activePage === 'sell' && (
+        <SellPage
+          onBackHome={() => navigateTo('home')}
+          onExploreCatalog={() => navigateTo('catalog')}
+        />
+      )}
+
+      {/* Footer Bordô Profundo (#421927) */}
+      <div id="impacto">
+        <Footer onNavigate={navigateTo} />
       </div>
 
       {/* Modais Interativos e Gavetas */}
@@ -491,6 +489,7 @@ export default function App() {
         onClose={() => setFittingProduct(null)}
         onAddToCart={handleAddToCart}
         isInCart={fittingProduct ? cartItemsIds.has(fittingProduct.id) : false}
+        initialMeasurements={userMeasurements}
       />
 
       <ProductDetailModal

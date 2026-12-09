@@ -1,146 +1,92 @@
 import React from 'react';
-import { Clock, Ruler, Sparkles, RefreshCw, ArrowUpRight } from 'lucide-react';
+import { Clock, Ruler, ShoppingBag, ShieldCheck } from 'lucide-react';
 
 interface SmartThriftFeaturesProps {
   onExploreCatalog?: () => void;
 }
 
-export const SmartThriftFeatures: React.FC<SmartThriftFeaturesProps> = ({
-  onExploreCatalog,
-}) => {
+const FEATURES = [
+  {
+    code: '01',
+    badge: '01 • Anti-Overselling',
+    title: '01. Peça Única com Reserva de 15 min',
+    description:
+      'Bloqueio transacional anti-overselling no checkout para ninguém levar o seu achado enquanto você paga.',
+    icon: Clock,
+  },
+  {
+    code: '02',
+    badge: '02 • Fit Finder',
+    title: '02. Provador Virtual por Medidas (cm)',
+    description:
+      'Cruzamos busto, cintura e quadril da peça (medidos na fita métrica) com o seu perfil corporal.',
+    icon: Ruler,
+  },
+  {
+    code: '03',
+    badge: '03 • Frete Consolidado',
+    title: '03. Sacolinha de 30 Dias',
+    description:
+      'Compre peças do mesmo brechó em dias diferentes e feche um único frete consolidado no final.',
+    icon: ShoppingBag,
+  },
+  {
+    code: '04',
+    badge: '04 • Proteção Total',
+    title: '04. Custódia Segura (Escrow)',
+    description:
+      'O valor pago fica protegido na plataforma e só é repassado ao vendedor após a entrega confirmada.',
+    icon: ShieldCheck,
+  },
+];
+
+export const SmartThriftFeatures: React.FC<SmartThriftFeaturesProps> = () => {
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-8 relative z-20">
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16 pb-10">
       
-      {/* Cabeçalho Editorial da Seção */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#33101C] bg-[#FDF0F2] border border-[#F8C3CD] px-3 py-1 rounded-full mb-3">
-            <Sparkles className="w-3 h-3 text-[#421927]" />
-            Garimpo Inteligente
-          </span>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#421927] tracking-tight">
-            Como Funciona o ReVeste
-          </h2>
-        </div>
-        <p className="text-xs sm:text-sm text-[#6B555C] font-medium max-w-md">
-          Tecnologia pensada para brechós digitais: reserva exclusiva, medidas reais em centímetros e envio consolidado.
-        </p>
+      {/* Título Centralizado */}
+      <div className="text-center max-w-2xl mx-auto mb-10">
+        <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#33101C] bg-[#FDF0F2] border border-[#F8C3CD] px-4 py-1.5 rounded-full mb-3">
+          Como o ReVeste Transforma o Garimpo
+        </span>
+        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#421927] tracking-tight leading-tight">
+          Tecnologia feita para brechós e garimpeiros
+        </h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        
-        {/* Card 1: Peça Única com Reserva de 15 min */}
-        <div className="group bg-white rounded-3xl p-6 border border-[#E8DFD6] shadow-soft hover:shadow-card transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-[#FDF0F2] rounded-bl-[60px] pointer-events-none transition-transform group-hover:scale-110" />
-          
-          <div>
-            <div className="w-12 h-12 rounded-2xl bg-[#F8E8EC] text-[#8A3B53] flex items-center justify-center mb-5 border border-[#8A3B53]/20 shadow-xs">
-              <Clock className="w-6 h-6 text-[#8A3B53]" />
-            </div>
-            
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#33101C] bg-[#F8C3CD] px-3 py-1 rounded-full mb-3 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5" />
-              1 de 1 no mundo
-            </div>
-
-            <h3 className="font-serif text-xl font-bold text-[#261118] mb-2 leading-snug">
-              Peça Única com Reserva de 15 min
-            </h3>
-            
-            <p className="text-xs text-[#6B555C] leading-relaxed font-medium">
-              Garimpos de brechó não têm reposição. Ao colocar na sacolinha, a peça fica congelada exclusivamente para você por 15 minutos, protegendo seu achado contra concorrência imediata.
-            </p>
-          </div>
-
-          <div className="pt-4 mt-5 border-t border-[#E8DFD6] flex items-center justify-between text-xs font-bold text-[#261118]">
-            <span className="flex items-center gap-1 text-[#6B555C] font-semibold">
-              Anti-overselling garantido
-            </span>
-            <button
-              type="button"
-              onClick={onExploreCatalog}
-              className="text-[#421927] hover:text-[#8A3B53] group-hover:translate-x-1 transition-transform inline-flex items-center font-bold"
+      {/* Grid de 4 Cards Brancos */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {FEATURES.map((item) => {
+          const IconComp = item.icon;
+          return (
+            <div
+              key={item.code}
+              className="group bg-white rounded-3xl p-6 border border-[#E8DFD6] shadow-soft hover:shadow-card transition-all duration-300 flex flex-col justify-between relative overflow-hidden"
             >
-              Explorar <ArrowUpRight className="w-3.5 h-3.5 ml-0.5" />
-            </button>
-          </div>
-        </div>
+              <div>
+                {/* Badge superior em rosinha claro (#FDF0F2) */}
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#33101C] bg-[#FDF0F2] border border-[#F8C3CD] px-3 py-1 rounded-full mb-5">
+                  <span>{item.badge}</span>
+                </div>
 
-        {/* Card 2: Provador Virtual por Medidas em cm */}
-        <div className="group bg-white rounded-3xl p-6 border border-[#E8DFD6] shadow-soft hover:shadow-card transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-[#FDF0F2] rounded-bl-[60px] pointer-events-none transition-transform group-hover:scale-110" />
-          
-          <div>
-            <div className="w-12 h-12 rounded-2xl bg-[#FDF0F2] text-[#421927] flex items-center justify-center mb-5 border border-[#F8C3CD] shadow-xs">
-              <Ruler className="w-6 h-6 text-[#421927]" />
+                {/* Ícone em bordô */}
+                <div className="w-12 h-12 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD6] flex items-center justify-center mb-4 group-hover:bg-[#FDF0F2] group-hover:border-[#F8C3CD] transition-colors">
+                  <IconComp className="w-6 h-6 text-[#421927]" />
+                </div>
+
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#421927] mb-2.5 leading-snug">
+                  {item.title}
+                </h3>
+
+                <p className="text-xs sm:text-sm text-[#6B555C] leading-relaxed font-medium">
+                  {item.description}
+                </p>
+              </div>
             </div>
-
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FAF6F0] bg-[#421927] px-3 py-1 rounded-full mb-3 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#F8C3CD]" />
-              Zero erro de tamanho
-            </div>
-
-            <h3 className="font-serif text-xl font-bold text-[#261118] mb-2 leading-snug">
-              Provador Virtual por Medidas em cm
-            </h3>
-            
-            <p className="text-xs text-[#6B555C] leading-relaxed font-medium">
-              Tamanhos de etiqueta variam com a época e marca. Nossa curadoria afere fita métrica real: busto, cintura, quadril e comprimento. Compare com suas roupas e compre com certeza.
-            </p>
-          </div>
-
-          <div className="pt-4 mt-5 border-t border-[#E8DFD6] flex items-center justify-between text-xs font-bold text-[#261118]">
-            <span className="flex items-center gap-1 text-[#6B555C] font-semibold">
-              Medições manuais estritas
-            </span>
-            <button
-              type="button"
-              onClick={onExploreCatalog}
-              className="text-[#421927] hover:text-[#8A3B53] group-hover:translate-x-1 transition-transform inline-flex items-center font-bold"
-            >
-              Ver peças <ArrowUpRight className="w-3.5 h-3.5 ml-0.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Card 3: Sacolinha de 30 dias com Frete Único */}
-        <div className="group bg-white rounded-3xl p-6 border border-[#E8DFD6] shadow-soft hover:shadow-card transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-[#EAF0EC] rounded-bl-[60px] pointer-events-none transition-transform group-hover:scale-110" />
-          
-          <div>
-            <div className="w-12 h-12 rounded-2xl bg-[#EAF0EC] text-[#2D4A3E] flex items-center justify-center mb-5 border border-[#2D4A3E]/20 shadow-xs">
-              <RefreshCw className="w-6 h-6 text-[#2D4A3E]" />
-            </div>
-
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#33101C] bg-[#F8C3CD] px-3 py-1 rounded-full mb-3 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5" />
-              Logística Inteligente
-            </div>
-
-            <h3 className="font-serif text-xl font-bold text-[#261118] mb-2 leading-snug">
-              Sacolinha 30 dias com Frete Único
-            </h3>
-            
-            <p className="text-xs text-[#6B555C] leading-relaxed font-medium">
-              Garimpe peças em dias diferentes sem pagar múltiplos fretes. Você garante a peça agora, ela fica guardada com carinho no galpão ReVeste e você despacha tudo junto ao final de 30 dias.
-            </p>
-          </div>
-
-          <div className="pt-4 mt-5 border-t border-[#E8DFD6] flex items-center justify-between text-xs font-bold text-[#261118]">
-            <span className="flex items-center gap-1 text-[#2D4A3E] font-semibold">
-              Menos emissão de CO₂
-            </span>
-            <button
-              type="button"
-              onClick={onExploreCatalog}
-              className="text-[#421927] hover:text-[#8A3B53] group-hover:translate-x-1 transition-transform inline-flex items-center font-bold"
-            >
-              Garimpar <ArrowUpRight className="w-3.5 h-3.5 ml-0.5" />
-            </button>
-          </div>
-        </div>
-
+          );
+        })}
       </div>
+
     </section>
   );
 };
