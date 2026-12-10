@@ -6,6 +6,8 @@ import { ChevronLeft, ChevronRight, PackageSearch } from 'lucide-react';
 interface ProductGridProps {
   products: Product[];
   cartItemsIds: Set<string>;
+  cartExpiresByProductId?: Map<string, number>;
+  activeSacolinhaHandles?: Set<string>;
   favoritesIds?: Set<string>;
   onAddToCart: (product: Product) => void;
   onToggleFavorite?: (product: Product) => void;
@@ -20,6 +22,8 @@ interface ProductGridProps {
 export const ProductGrid: React.FC<ProductGridProps> = ({
   products,
   cartItemsIds,
+  cartExpiresByProductId,
+  activeSacolinhaHandles,
   favoritesIds,
   onAddToCart,
   onToggleFavorite,
@@ -55,20 +59,30 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   return (
     <div className="space-y-10">
       
-      {/* Grid: 3 Colunas no Desktop, 2 Colunas no Tablet, 1-2 Colunas no Mobile */}
-      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            isInCart={cartItemsIds.has(product.id)}
-            isFavorite={favoritesIds ? favoritesIds.has(product.id) : false}
-            onAddToCart={onAddToCart}
-            onToggleFavorite={onToggleFavorite}
-            onOpenFitting={onOpenFitting}
-            onViewDetails={onViewDetails}
-          />
-        ))}
+      {/* Grid Uniforme de 5 Colunas */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 w-full">
+        {products.map((product) => {
+          const sellerHandle =
+            product.seller.handle ||
+            `@${product.seller.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+          const isSameSacolinha = activeSacolinhaHandles
+            ? activeSacolinhaHandles.has(sellerHandle)
+            : false;
+          return (
+            <ProductCard
+              key={product.id}
+              product={product}
+              isInCart={cartItemsIds.has(product.id)}
+              cartExpiresAt={cartExpiresByProductId?.get(product.id)}
+              isSameSacolinha={isSameSacolinha}
+              isFavorite={favoritesIds ? favoritesIds.has(product.id) : false}
+              onAddToCart={onAddToCart}
+              onToggleFavorite={onToggleFavorite}
+              onOpenFitting={onOpenFitting}
+              onViewDetails={onViewDetails}
+            />
+          );
+        })}
       </div>
 
       {/* Paginação Estilizada (< 01 [02] 03 >) */}

@@ -72,6 +72,8 @@ export interface Product {
   seller: ProductSeller;
   styleVibe?: string; // Estilo/Vibe (ex: 'Y2K / Anos 2000', 'Minimalista Chic', etc.)
   isAvailable: boolean;
+  reservedByOther?: boolean; // Se outro usuário está com a peça reservada no carrinho
+  otherReservationSeconds?: number; // Segundos restantes da reserva de outro usuário
 }
 
 export interface CartItem {
@@ -91,5 +93,13 @@ export interface FilterState {
   brand: string;
   searchQuery: string;
   sortBy: 'featured' | 'price-asc' | 'price-desc' | 'newest' | 'eco-water';
+  onlyMySacolinha: boolean;
+  quickTags: string[];
+  minBust?: number;
+  maxBust?: number;
+  minWaist?: number;
+  maxWaist?: number;
+  minLength?: number;
+  maxLength?: number;
 }
 
