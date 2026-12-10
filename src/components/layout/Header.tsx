@@ -13,7 +13,6 @@ export const Header: React.FC<HeaderProps> = ({
   activeTarget = 'landing',
   isAuthenticated = false,
   onNavigate,
-  sacolinhaDaysRemaining = 22,
 }) => {
   const handleClick = (e: React.MouseEvent, target: LandingNavTarget) => {
     e.preventDefault();
@@ -21,6 +20,13 @@ export const Header: React.FC<HeaderProps> = ({
       onNavigate(target);
     }
   };
+
+  const navLinkClass = (isActive: boolean) =>
+    `px-4 py-1.5 text-sm rounded-full transition-all duration-200 whitespace-nowrap ${
+      isActive
+        ? 'bg-[#F8C3CD]/20 text-[#F8C3CD] font-bold border border-[#F8C3CD]/40 shadow-xs'
+        : 'text-[#FAF6F0] font-semibold hover:bg-[#FAF6F0]/10 hover:text-[#F8C3CD] border border-transparent'
+    }`;
 
   return (
     <header className="w-full bg-[#4A1525] text-[#FAF7F5] border-b border-white/10 sticky top-0 z-40">

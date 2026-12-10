@@ -149,7 +149,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
 
           {/* Formulário */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {mode === 'register' && (
               <div>
                 <label
@@ -163,10 +163,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <input
                     id="login-name"
                     type="text"
-                    required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder={role === 'brecho' ? 'Ex: Acervo Retrô SP' : 'Seu nome completo'}
+                    placeholder={role === 'brecho' ? 'Ex: Acervo Retrô SP' : 'Seu nome completo (opcional)'}
                     className="w-full bg-[#FAF6F0] border border-[#E8DFD6] focus:border-[#421927] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#261118] outline-none font-medium"
                   />
                 </div>
@@ -178,14 +177,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 htmlFor="login-email"
                 className="block text-[11px] font-bold text-[#261118] mb-1 uppercase tracking-wider"
               >
-                E-mail
+                E-mail <span className="text-[#6B555C] font-normal normal-case">(opcional)</span>
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-[#421927] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="login-email"
-                  type="email"
-                  required
+                  type="text"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="seu.email@exemplo.com"
@@ -199,14 +197,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 htmlFor="login-password"
                 className="block text-[11px] font-bold text-[#261118] mb-1 uppercase tracking-wider"
               >
-                Senha
+                Senha <span className="text-[#6B555C] font-normal normal-case">(opcional)</span>
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-[#421927] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="login-password"
                   type="password"
-                  required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -215,7 +212,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 space-y-2">
               <button
                 type="submit"
                 className="w-full bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] font-bold py-3.5 rounded-full text-xs sm:text-sm transition-all shadow-xs hover:shadow-md flex items-center justify-center gap-2 border border-[#F4A6B5] active:scale-[0.99]"
@@ -227,6 +224,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+              <p className="text-[11px] text-center text-[#6B555C] font-medium">
+                Acesso livre de demonstração: basta clicar no botão acima para entrar.
+              </p>
             </div>
           </form>
 
