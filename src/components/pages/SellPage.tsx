@@ -8,17 +8,25 @@ import {
   Droplets,
   CheckCircle2,
   ArrowRight,
+  Trash2,
 } from 'lucide-react';
 import { CATEGORIES_DATA, CONDITIONS_DATA, SIZES_DATA } from '../../data/mockProducts';
+import { Product, ProductCondition } from '../../types/product';
 
 interface SellPageProps {
   onBackHome: () => void;
   onExploreCatalog: () => void;
+  userProducts?: Product[];
+  onPublishProduct?: (product: Product) => void;
+  onRemoveUserProduct?: (productId: string) => void;
 }
 
 export const SellPage: React.FC<SellPageProps> = ({
   onBackHome,
   onExploreCatalog,
+  userProducts = [],
+  onPublishProduct,
+  onRemoveUserProduct,
 }) => {
   const [sellerName, setSellerName] = useState('');
   const [sellerHandle, setSellerHandle] = useState('');
@@ -28,7 +36,9 @@ export const SellPage: React.FC<SellPageProps> = ({
   const [brand, setBrand] = useState('');
   const [price, setPrice] = useState('149');
   const [size, setSize] = useState('M');
-  const [condition, setCondition] = useState(CONDITIONS_DATA[1]);
+  const [condition, setCondition] = useState<ProductCondition>(
+    CONDITIONS_DATA[1] as ProductCondition
+  );
   const [composition, setComposition] = useState('');
   const [bust, setBust] = useState('94');
   const [waist, setWaist] = useState('76');
@@ -39,7 +49,55 @@ export const SellPage: React.FC<SellPageProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const randomCode = Math.floor(100 + Math.random() * 900);
-    setSubmittedSku(`REV-2026-NEW-${randomCode}`);
+    const sku = `REV-2026-USR-${randomCode}`;
+    const selectedCategory = CATEGORIES_DATA.find((c) => c.key === category);
+    const [city = 'São Paulo', state = 'SP'] = cityState.split(',').map((s) => s.trim());
+
+    const newProduct: Product = {
+      id: `usr-${Date.now()}`,
+      sku,
+      name: title.trim() || 'Peça Única Curada',
+      category: selectedCategory?.label || 'Casacos & Jaquetas',
+      categoryKey: category,
+      price: Number(price) || 120,
+      size,
+      condition,
+      colorName: 'Creme Natural',
+      colorHex: '#FAF6F0',
+      brand: brand.trim() || 'Curadoria Independente',
+      badge: 'Peça Única',
+      image:
+        'https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=800&q=80',
+      description: `Peça única cadastrada via gestão de desapegos ReVeste. Composição: ${composition || 'Tecido selecionado'}.`,
+      composition: composition.trim() || '100% Algodão Curado',
+      measurements: {
+        bust: Number(bust) || undefined,
+        waist: Number(waist) || undefined,
+        hips: Number(hips) || undefined,
+        length: Number(length) || undefined,
+      },
+      ecoImpact: {
+        waterSavedLiters: 3200,
+        co2SavedKg: 9.4,
+      },
+      seller: {
+        name: sellerName.trim() || 'Meu Brechó ReVeste',
+        handle: sellerHandle.trim() || '@meu_brecho',
+        city: city || 'São Paulo',
+        state: state || 'SP',
+        rating: 5.0,
+        salesCount: 1,
+        verified: true,
+      },
+      styleVibe: 'Alfaiataria Chic',
+      isAvailable: true,
+    };
+
+    if (onPublishProduct) {
+      onPublishProduct(newProduct);
+    }
+
+    setSubmittedSku(sku);
   };
 
   const handleReset = () => {
@@ -63,13 +121,13 @@ export const SellPage: React.FC<SellPageProps> = ({
                 Início
               </button>
               <span>/</span>
-              <span className="text-[#FAF6F0]">Quero Desapegar</span>
+              <span className="text-[#FAF6F0]">Desapegar &amp; Gestão de Peças</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF6F0] tracking-tight">
-              Desapegue com Curadoria &amp; Segurança
+              Desapegue &amp; Gerencie Suas Peças
             </h1>
             <p className="text-xs sm:text-sm text-[#FAF6F0]/80 font-medium mt-1.5 max-w-2xl">
-              Cadastre seu brechó ou publique peças únicas com medidas reais em cm, reserva anti-overselling e recebimento protegido via Custódia Escrow.
+              Publique peças únicas com medidas reais em cm no Catálogo, acompanhe seu acervo cadastrado e receba com proteção da Custódia Escrow.
             </p>
           </div>
 
@@ -78,14 +136,14 @@ export const SellPage: React.FC<SellPageProps> = ({
             onClick={onExploreCatalog}
             className="inline-flex items-center gap-2 bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all shadow-xs self-start md:self-auto"
           >
-            <span>Explorar Garimpos</span>
+            <span>Ver Catálogo Completo</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>
 
       {/* Conteúdo Principal */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Formulário Principal */}
@@ -96,13 +154,13 @@ export const SellPage: React.FC<SellPageProps> = ({
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <span className="inline-block bg-[#F8C3CD] text-[#33101C] text-xs font-extrabold px-4 py-1 rounded-full">
-                  SKU Gerado: {submittedSku}
+                  SKU Gerado e Publicado: {submittedSku}
                 </span>
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#421927]">
-                  Peça enviada para curadoria ReVeste!
+                  Peça adicionada ao Catálogo ReVeste!
                 </h2>
                 <p className="text-xs sm:text-sm text-[#6B555C] max-w-lg mx-auto font-medium leading-relaxed">
-                  Recebemos o cadastro de <strong>{title || 'sua peça'}</strong> ({sellerName || 'Brechó Parceiro'}). Nossa equipe valida as medidas em centímetros e publica seu achado único em até 24h.
+                  <strong>{title || 'Sua peça'}</strong> já está disponível no módulo de Catálogo com medidas reais em centímetros e reserva de 15 minutos ativa.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   <button
@@ -117,7 +175,7 @@ export const SellPage: React.FC<SellPageProps> = ({
                     onClick={onExploreCatalog}
                     className="bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] px-6 py-3 rounded-full text-xs sm:text-sm font-bold transition-all border border-[#F4A6B5]"
                   >
-                    Ir para o Catálogo
+                    Ver Peça no Catálogo
                   </button>
                 </div>
               </div>
@@ -132,7 +190,7 @@ export const SellPage: React.FC<SellPageProps> = ({
                   </div>
                   <div>
                     <h2 className="font-serif text-2xl font-bold text-[#421927]">
-                      Cadastrar Brechó &amp; Anunciar Peça Única
+                      Cadastrar Nova Peça Única
                     </h2>
                     <p className="text-xs text-[#6B555C] font-medium">
                       Preencha os dados da sua vitrine e as medidas reais da peça
@@ -231,7 +289,7 @@ export const SellPage: React.FC<SellPageProps> = ({
                       </label>
                       <select
                         value={condition}
-                        onChange={(e) => setCondition(e.target.value)}
+                        onChange={(e) => setCondition(e.target.value as ProductCondition)}
                         className="w-full bg-[#FAF6F0] border border-[#E8DFD6] focus:border-[#421927] rounded-xl px-3.5 py-2.5 text-xs text-[#261118] outline-none font-bold"
                       >
                         {CONDITIONS_DATA.map((cond) => (
@@ -366,14 +424,14 @@ export const SellPage: React.FC<SellPageProps> = ({
                     className="inline-flex items-center justify-center gap-2 bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] px-7 py-3.5 rounded-full font-bold text-xs sm:text-sm transition-all shadow-xs border border-[#F4A6B5]"
                   >
                     <Sparkles className="w-4 h-4" />
-                    <span>Publicar Peça para Curadoria</span>
+                    <span>Publicar Peça Única</span>
                   </button>
                 </div>
               </form>
             )}
           </div>
 
-          {/* Coluna Direita: Benefícios para Brechós e Desapegadores */}
+          {/* Coluna Direita: Benefícios + Gestão de Peças Cadastradas */}
           <aside className="lg:col-span-4 space-y-5">
             <div className="bg-[#421927] text-[#FAF6F0] rounded-3xl p-6 sm:p-7 border border-[#2D101A] shadow-card space-y-5">
               <span className="inline-block bg-[#F8C3CD] text-[#33101C] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
@@ -409,6 +467,50 @@ export const SellPage: React.FC<SellPageProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* Gestão das peças recém-cadastradas */}
+            {userProducts.length > 0 && (
+              <div className="bg-white rounded-3xl border border-[#E8DFD6] p-6 shadow-soft space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-serif text-lg font-bold text-[#421927]">
+                    Suas Peças Publicadas ({userProducts.length})
+                  </h4>
+                  <span className="text-[10px] font-bold uppercase text-[#2D4A3E] bg-[#EAF0EC] px-2.5 py-1 rounded-full">
+                    Ativas
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {userProducts.map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD6]"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-mono text-[#6B555C] block">
+                          {p.sku}
+                        </span>
+                        <span className="font-serif text-xs font-bold text-[#421927] block truncate">
+                          {p.name}
+                        </span>
+                        <span className="text-[11px] font-bold text-[#261118]">
+                          R$ {p.price.toFixed(2).replace('.', ',')} • Tam {p.size}
+                        </span>
+                      </div>
+                      {onRemoveUserProduct && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveUserProduct(p.id)}
+                          title="Remover peça"
+                          className="p-1.5 text-[#6B555C] hover:text-[#8A3B53] transition-colors flex-shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </aside>
 
         </div>

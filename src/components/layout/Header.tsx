@@ -1,40 +1,24 @@
 import React from 'react';
-import { ShoppingBag, User, Sparkles, Heart } from 'lucide-react';
+import { Sparkles, LogIn, ArrowRight } from 'lucide-react';
 
-export type PageRoute = 'home' | 'catalog' | 'fitting' | 'sell';
+export type LandingNavTarget = 'landing' | 'features' | 'login' | 'system';
 
 interface HeaderProps {
-  cartCount: number;
-  onOpenCart: () => void;
-  favoritesCount?: number;
-  onOpenFavorites?: () => void;
-  onOpenAuth?: () => void;
-  activePage?: PageRoute;
-  onNavigate?: (page: PageRoute) => void;
-  sacolinhaDaysRemaining?: number;
+  activeTarget?: LandingNavTarget;
+  isAuthenticated?: boolean;
+  onNavigate?: (target: LandingNavTarget) => void;
 }
 
-const NAV_ITEMS: { key: PageRoute; label: string; href: string }[] = [
-  { key: 'home', label: 'Início', href: '#inicio' },
-  { key: 'catalog', label: 'Catálogo', href: '#catalogo' },
-  { key: 'fitting', label: 'Provador Virtual', href: '#provador-virtual' },
-  { key: 'sell', label: 'Quero Desapegar', href: '#quero-desapegar' },
-];
-
 export const Header: React.FC<HeaderProps> = ({
-  cartCount,
-  onOpenCart,
-  favoritesCount = 0,
-  onOpenFavorites,
-  onOpenAuth,
-  activePage = 'home',
+  activeTarget = 'landing',
+  isAuthenticated = false,
   onNavigate,
   sacolinhaDaysRemaining = 22,
 }) => {
-  const handleNavClick = (e: React.MouseEvent, page: PageRoute) => {
+  const handleClick = (e: React.MouseEvent, target: LandingNavTarget) => {
     e.preventDefault();
     if (onNavigate) {
-      onNavigate(page);
+      onNavigate(target);
     }
   };
 
@@ -44,8 +28,8 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Esquerda: Logo circular rosé + ReVeste + BRECHÓ CURADO */}
         <a
           href="#inicio"
-          onClick={(e) => handleNavClick(e, 'home')}
-          className="flex items-center gap-2.5 group flex-shrink-0"
+          onClick={(e) => handleClick(e, 'landing')}
+          className="flex items-center gap-3 group flex-shrink-0"
         >
           <div className="w-8 h-8 rounded-full bg-[#F3D8DC] flex items-center justify-center text-[#4A1525] transition-transform group-hover:scale-105">
             <Sparkles className="w-4 h-4" />
@@ -54,108 +38,100 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="font-serif text-xl font-bold tracking-tight text-white block group-hover:text-[#F3D8DC] transition-colors">
               ReVeste
             </span>
-            <span className="block text-[9px] uppercase tracking-[0.2em] text-[#E8B4BC]/90 mt-0.5 font-semibold">
-              BRECHÓ CURADO
+            <span className="block text-[10px] uppercase tracking-widest text-[#F8C3CD] -mt-1 font-bold">
+              Moda Circular Curada
             </span>
           </div>
         </a>
 
-        {/* Centro: Links limpos sem caixas/pílulas de fundo */}
+        {/* Links simples de navegação do fluxo: Início, Funcionalidades, Entrar */}
         <nav
-          aria-label="Navegação principal"
-          className="hidden lg:flex items-center gap-7"
+          aria-label="Navegação da Landing Page"
+          className="hidden md:flex items-center gap-1 bg-[#2D101A]/60 p-1.5 rounded-full border border-[#FAF6F0]/15 backdrop-blur-sm"
         >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activePage === item.key;
-            return (
-              <a
-                key={item.key}
-                href={item.href}
-                onClick={(e) => handleNavClick(e, item.key)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`text-sm transition-colors duration-150 whitespace-nowrap ${
-                  isActive
-                    ? 'text-white font-medium'
-                    : 'text-white/70 hover:text-white font-normal'
-                }`}
-              >
-                {item.label}
-              </a>
-            );
-          })}
+          <a
+            href="#inicio"
+            onClick={(e) => handleClick(e, 'landing')}
+            className={navLinkClass(activeTarget === 'landing')}
+          >
+            Início
+          </a>
+          <a
+            href="#funcionalidades"
+            onClick={(e) => handleClick(e, 'features')}
+            className={navLinkClass(activeTarget === 'features')}
+          >
+            Funcionalidades
+          </a>
+          <a
+            href="#entrar"
+            onClick={(e) => handleClick(e, 'login')}
+            className={navLinkClass(activeTarget === 'login')}
+          >
+            Entrar
+          </a>
         </nav>
 
-        {/* Direita: Favoritos, Entrar, Sacolinha e Badge de Frete Único */}
-        <div className="flex items-center gap-3 flex-shrink-0">
-          <button
-            type="button"
-            onClick={onOpenFavorites}
-            title="Meus Favoritos"
-            aria-label="Abrir favoritos"
-            className="relative w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <Heart
-              className={`w-4 h-4 transition-colors ${
-                favoritesCount > 0 ? 'text-[#F3D8DC] fill-[#F3D8DC]' : ''
-              }`}
-            />
-            {favoritesCount > 0 && (
-              <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#F3D8DC] text-[#4A1525] text-[9px] font-bold flex items-center justify-center border border-[#4A1525]">
-                {favoritesCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            title="Entrar ou acessar perfil"
-            className="flex items-center gap-1.5 px-2 py-1.5 text-xs sm:text-sm font-medium text-white/85 hover:text-white transition-colors"
-          >
-            <User className="w-4 h-4 text-[#F3D8DC]" />
-            <span className="hidden sm:inline">Entrar</span>
-          </button>
-
-          <button
-            onClick={onOpenCart}
-            type="button"
-            className="inline-flex items-center gap-2 bg-[#F3D8DC] hover:bg-[#E8B4BC] text-[#4A1525] px-4 py-1.5 rounded-full font-medium text-xs sm:text-sm transition-colors active:scale-95"
-          >
-            <ShoppingBag className="w-3.5 h-3.5 text-[#4A1525]" />
-            <span className="hidden sm:inline">Sacolinha ({cartCount})</span>
-            <span className="sm:hidden">({cartCount})</span>
-          </button>
-
-          {sacolinhaDaysRemaining > 0 && (
-            <span
-              title={`Sacolinha ativa: ${sacolinhaDaysRemaining} dias restantes de frete consolidado`}
-              className="hidden xl:inline-flex items-center gap-1.5 bg-white/10 text-white/90 text-xs px-3 py-1 rounded-full whitespace-nowrap"
+        {/* Botão destaque em Rosinha Claro: "Fazer Login" / "Acessar Sistema" */}
+        <div className="flex items-center gap-2.5 flex-shrink-0">
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={(e) => handleClick(e, 'system')}
+              className="inline-flex items-center gap-2 bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm transition-all shadow-sm hover:shadow-md active:scale-95 border border-[#F4A6B5]"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span>{sacolinhaDaysRemaining}d frete único</span>
-            </span>
+              <span>Acessar Sistema</span>
+              <ArrowRight className="w-4 h-4 text-[#33101C]" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => handleClick(e, 'login')}
+              className="inline-flex items-center gap-2 bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm transition-all shadow-sm hover:shadow-md active:scale-95 border border-[#F4A6B5]"
+            >
+              <LogIn className="w-4 h-4 text-[#33101C]" />
+              <span>Fazer Login</span>
+            </button>
           )}
         </div>
+
       </div>
 
       {/* Navegação mobile compacta */}
-      <div className="lg:hidden border-t border-white/10 bg-[#360E1A]/80 px-3 py-1.5 flex items-center justify-center gap-3 overflow-x-auto">
-        {NAV_ITEMS.map((item) => {
-          const isActive = activePage === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={(e) => handleNavClick(e, item.key)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`px-2 py-1 text-xs whitespace-nowrap transition-colors ${
-                isActive ? 'text-white font-medium' : 'text-white/70 hover:text-white'
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+      <div className="md:hidden border-t border-[#FAF6F0]/10 bg-[#2D101A]/70 px-3 py-2 flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={(e) => handleClick(e, 'landing')}
+          className={`px-3 py-1.5 rounded-full text-xs transition-colors ${
+            activeTarget === 'landing'
+              ? 'bg-[#F8C3CD]/20 text-[#F8C3CD] font-bold border border-[#F8C3CD]/40'
+              : 'text-[#FAF6F0]/85 font-semibold'
+          }`}
+        >
+          Início
+        </button>
+        <button
+          type="button"
+          onClick={(e) => handleClick(e, 'features')}
+          className={`px-3 py-1.5 rounded-full text-xs transition-colors ${
+            activeTarget === 'features'
+              ? 'bg-[#F8C3CD]/20 text-[#F8C3CD] font-bold border border-[#F8C3CD]/40'
+              : 'text-[#FAF6F0]/85 font-semibold'
+          }`}
+        >
+          Funcionalidades
+        </button>
+        <button
+          type="button"
+          onClick={(e) => handleClick(e, 'login')}
+          className={`px-3 py-1.5 rounded-full text-xs transition-colors ${
+            activeTarget === 'login'
+              ? 'bg-[#F8C3CD]/20 text-[#F8C3CD] font-bold border border-[#F8C3CD]/40'
+              : 'text-[#FAF6F0]/85 font-semibold'
+          }`}
+        >
+          Entrar
+        </button>
       </div>
     </header>
   );
