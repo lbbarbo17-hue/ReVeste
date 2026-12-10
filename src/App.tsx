@@ -18,10 +18,15 @@ import { CartDrawer } from './components/modals/CartDrawer';
 import { FavoritesDrawer } from './components/modals/FavoritesDrawer';
 import { VirtualFittingModal } from './components/modals/VirtualFittingModal';
 import { ProductDetailModal } from './components/modals/ProductDetailModal';
-import { MOCK_PRODUCTS, CATEGORIES_DATA } from './data/mockProducts';
+import {
+  MOCK_PRODUCTS,
+  CATEGORIES_DATA,
+  DEFAULT_SACOLINHA_SELLERS,
+  SACOLINHA_DAYS_REMAINING,
+} from './data/mockProducts';
 import { Product, CartItem, FilterState } from './types/product';
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 15;
 
 type AppStage = 'landing' | 'login' | 'system';
 
@@ -58,6 +63,8 @@ export default function App() {
     brand: 'Todas',
     searchQuery: '',
     sortBy: 'newest',
+    onlyMySacolinha: false,
+    quickTags: [],
   });
 
   // Estado da Sacolinha (Reserva de 15 minutos + 30 dias)
@@ -82,6 +89,26 @@ export default function App() {
     return new Set(cartItems.map((item) => item.product.id));
   }, [cartItems]);
 
+  // Mapa de expiração da reserva por produto
+  const cartExpiresByProductId = useMemo(() => {
+    const map = new Map<string, number>();
+    cartItems.forEach((item) => map.set(item.product.id, item.expiresAt));
+    return map;
+  }, [cartItems]);
+
+  // Lojas presentes na Sacolinha ativa do usuário (para frete consolidado)
+  const activeSacolinhaHandles = useMemo(() => {
+    const set = new Set<string>(DEFAULT_SACOLINHA_SELLERS);
+    cartItems.forEach((item) => {
+      const handle =
+        item.product.seller.handle ||
+        `@${item.product.seller.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+      set.add(handle);
+    });
+    return set;
+  }, [cartItems]);
+
+  // Lista de produtos favoritados
   const favoriteProducts = useMemo(() => {
     return allProducts.filter((product) => favorites.has(product.id));
   }, [allProducts, favorites]);
@@ -181,6 +208,41 @@ export default function App() {
       brand: 'Todas',
       searchQuery: '',
       sortBy: 'newest',
+      onlyMySacolinha: false,
+      quickTags: [],
+      minBust: undefined,
+      maxBust: undefined,
+      minWaist: undefined,
+      maxWaist: undefined,
+      minLength: undefined,
+      maxLength: undefined,
+    });
+    setCurrentPage(1);
+  };
+
+  const handleToggleQuickTag = (tag: string) => {
+    if (tag === 'Todos') {
+      setFilters((prev) => ({
+        ...prev,
+        quickTags: [],
+        onlyMySacolinha: false,
+      }));
+      setCurrentPage(1);
+      return;
+    }
+
+    setFilters((prev) => {
+      const isActive = prev.quickTags.includes(tag);
+      const nextTags = isActive
+        ? prev.quickTags.filter((t) => t !== tag)
+        : [...prev.quickTags, tag];
+
+      return {
+        ...prev,
+        quickTags: nextTags,
+        onlyMySacolinha:
+          tag === 'Mesma Sacolinha' ? !isActive : prev.onlyMySacolinha,
+      };
     });
     setCurrentPage(1);
   };
@@ -257,6 +319,144 @@ export default function App() {
         return 0;
       });
   }, [allProducts, filters]);
+    return MOCK_PRODUCTS.filter((product) => {
+      const sellerHandle =
+        product.seller.handle ||
+        `@${product.seller.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+
+      if (filters.onlyMySacolinha && !activeSacolinhaHandles.has(sellerHandle)) {
+        return false;
+      }
+      if (filters.category !== 'all' && product.categoryKey !== filters.category) {
+        return false;
+      }
+      if (product.price < filters.minPrice || product.price > filters.maxPrice) {
+        return false;
+      }
+      if (filters.size && product.size !== filters.size) {
+        return false;
+      }
+      if (
+        filters.condition &&
+        product.condition.toLowerCase() !== filters.condition.toLowerCase()
+      ) {
+        return false;
+      }
+      if (filters.styleVibe && product.styleVibe !== filters.styleVibe) {
+        return false;
+      }
+      if (filters.color && product.colorName !== filters.color) {
+        return false;
+      }
+      if (filters.brand !== 'Todas' && product.brand !== filters.brand) {
+        return false;
+      }
+
+      // Filtro de Medidas Reais (cm)
+      if (filters.minBust !== undefined) {
+        if (!product.measurements.bust || product.measurements.bust < filters.minBust) {
+          return false;
+        }
+      }
+      if (filters.maxBust !== undefined) {
+        if (!product.measurements.bust || product.measurements.bust > filters.maxBust) {
+          return false;
+        }
+      }
+      if (filters.minWaist !== undefined) {
+        if (!product.measurements.waist || product.measurements.waist < filters.minWaist) {
+          return false;
+        }
+      }
+      if (filters.maxWaist !== undefined) {
+        if (!product.measurements.waist || product.measurements.waist > filters.maxWaist) {
+          return false;
+        }
+      }
+      if (filters.minLength !== undefined) {
+        if (!product.measurements.length || product.measurements.length < filters.minLength) {
+          return false;
+        }
+      }
+      if (filters.maxLength !== undefined) {
+        if (!product.measurements.length || product.measurements.length > filters.maxLength) {
+          return false;
+        }
+      }
+
+      // Pílulas de Filtro Rápido
+      for (const tag of filters.quickTags) {
+        if (tag === 'Linho & Naturais') {
+          const text = `${product.name} ${product.composition} ${product.styleVibe ?? ''}`.toLowerCase();
+          if (
+            !text.includes('linho') &&
+            !text.includes('algodão') &&
+            !text.includes('lã') &&
+            !text.includes('palha') &&
+            !text.includes('natural')
+          ) {
+            return false;
+          }
+        } else if (tag === 'Alfaiataria') {
+          const text = `${product.name} ${product.description} ${product.styleVibe ?? ''}`.toLowerCase();
+          if (
+            !text.includes('alfaiataria') &&
+            !text.includes('blazer') &&
+            !text.includes('trench') &&
+            !text.includes('colete')
+          ) {
+            return false;
+          }
+        } else if (tag === 'Peças até R$ 90') {
+          if (product.price > 90) {
+            return false;
+          }
+        } else if (tag === 'Mesma Sacolinha') {
+          if (!activeSacolinhaHandles.has(sellerHandle)) {
+            return false;
+          }
+        }
+      }
+
+      if (filters.searchQuery.trim() !== '') {
+        const query = filters.searchQuery.toLowerCase();
+        const matchesName = product.name.toLowerCase().includes(query);
+        const matchesDesc = product.description.toLowerCase().includes(query);
+        const matchesBrand = product.brand.toLowerCase().includes(query);
+        const matchesComp = product.composition.toLowerCase().includes(query);
+        const matchesVibe = product.styleVibe ? product.styleVibe.toLowerCase().includes(query) : false;
+        const matchesCond = product.condition.toLowerCase().includes(query);
+        const matchesSeller =
+          product.seller.name.toLowerCase().includes(query) ||
+          sellerHandle.toLowerCase().includes(query);
+        const measurementsStr = Object.values(product.measurements)
+          .filter((v): v is number => typeof v === 'number')
+          .map((v) => `${v}cm`)
+          .join(' ');
+        const matchesMeasurements = measurementsStr.includes(query);
+
+        if (
+          !matchesName &&
+          !matchesDesc &&
+          !matchesBrand &&
+          !matchesComp &&
+          !matchesVibe &&
+          !matchesCond &&
+          !matchesSeller &&
+          !matchesMeasurements
+        ) {
+          return false;
+        }
+      }
+      return true;
+    }).sort((a, b) => {
+      if (filters.sortBy === 'price-asc') return a.price - b.price;
+      if (filters.sortBy === 'price-desc') return b.price - a.price;
+      if (filters.sortBy === 'eco-water') return b.ecoImpact.waterSavedLiters - a.ecoImpact.waterSavedLiters;
+      if (filters.sortBy === 'newest') return b.id.localeCompare(a.id);
+      return 0;
+    });
+  }, [filters, activeSacolinhaHandles]);
 
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
   const paginatedProducts = useMemo(() => {
@@ -512,18 +712,29 @@ export default function App() {
             initialMeasurements={userMeasurements}
           />
 
-          <ProductDetailModal
-            product={selectedProduct}
-            onClose={() => setSelectedProduct(null)}
-            onAddToCart={handleAddToCart}
-            onOpenFitting={(prod) => {
-              setSelectedProduct(null);
-              setFittingProduct(prod);
-            }}
-            isInCart={selectedProduct ? cartItemsIds.has(selectedProduct.id) : false}
-          />
-        </>
-      )}
+      <ProductDetailModal
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+        onAddToCart={handleAddToCart}
+        onOpenFitting={(prod) => {
+          setSelectedProduct(null);
+          setFittingProduct(prod);
+        }}
+        isInCart={selectedProduct ? cartItemsIds.has(selectedProduct.id) : false}
+        cartExpiresAt={selectedProduct ? cartExpiresByProductId.get(selectedProduct.id) : undefined}
+        isFavorite={selectedProduct ? favorites.has(selectedProduct.id) : false}
+        onToggleFavorite={handleToggleFavorite}
+        isSameSacolinha={
+          selectedProduct
+            ? activeSacolinhaHandles.has(
+                selectedProduct.seller.handle ||
+                  `@${selectedProduct.seller.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`
+              )
+            : false
+        }
+        userMeasurements={userMeasurements}
+        onUpdateMeasurements={setUserMeasurements}
+      />
 
     </div>
   );

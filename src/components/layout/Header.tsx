@@ -13,6 +13,7 @@ export const Header: React.FC<HeaderProps> = ({
   activeTarget = 'landing',
   isAuthenticated = false,
   onNavigate,
+  sacolinhaDaysRemaining = 22,
 }) => {
   const handleClick = (e: React.MouseEvent, target: LandingNavTarget) => {
     e.preventDefault();
@@ -21,28 +22,20 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const navLinkClass = (isActive: boolean) =>
-    `px-4 py-2 text-sm rounded-full transition-all duration-200 whitespace-nowrap ${
-      isActive
-        ? 'bg-[#F8C3CD]/20 text-[#F8C3CD] font-bold border border-[#F8C3CD]/40 shadow-xs'
-        : 'text-[#FAF6F0] font-semibold hover:bg-[#FAF6F0]/10 hover:text-[#F8C3CD] border border-transparent'
-    }`;
-
   return (
-    <header className="w-full bg-[#421927] text-[#FAF6F0] border-b border-[#2D101A] sticky top-0 z-40 backdrop-blur-md bg-opacity-95 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-        
-        {/* Logo ReVeste à esquerda */}
+    <header className="w-full bg-[#4A1525] text-[#FAF7F5] border-b border-white/10 sticky top-0 z-40">
+      <div className="w-full max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        {/* Esquerda: Logo circular rosé + ReVeste + BRECHÓ CURADO */}
         <a
           href="#inicio"
           onClick={(e) => handleClick(e, 'landing')}
           className="flex items-center gap-3 group flex-shrink-0"
         >
-          <div className="w-10 h-10 rounded-full bg-[#F8C3CD] flex items-center justify-center text-[#33101C] shadow-sm group-hover:bg-[#F4A6B5] transition-colors">
-            <Sparkles className="w-5 h-5 text-[#33101C]" />
+          <div className="w-8 h-8 rounded-full bg-[#F3D8DC] flex items-center justify-center text-[#4A1525] transition-transform group-hover:scale-105">
+            <Sparkles className="w-4 h-4" />
           </div>
-          <div>
-            <span className="font-serif text-2xl font-bold tracking-tight text-[#FAF6F0] block group-hover:text-[#F8C3CD] transition-colors">
+          <div className="leading-none">
+            <span className="font-serif text-xl font-bold tracking-tight text-white block group-hover:text-[#F3D8DC] transition-colors">
               ReVeste
             </span>
             <span className="block text-[10px] uppercase tracking-widest text-[#F8C3CD] -mt-1 font-bold">
