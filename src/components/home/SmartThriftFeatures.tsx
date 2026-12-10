@@ -8,34 +8,34 @@ interface SmartThriftFeaturesProps {
 const FEATURES = [
   {
     code: '01',
-    badge: '01 • Anti-Overselling',
-    title: '01. Peça Única com Reserva de 15 min',
+    badge: 'SEM DUPLICIDADE',
+    title: 'Peça Única com Reserva de 15 Min',
     description:
-      'Bloqueio transacional anti-overselling no checkout para ninguém levar o seu achado enquanto você paga.',
+      'Achou uma peça? Ela fica reservada para você por 15 minutos enquanto você conclui o pagamento, sem risco de outra pessoa levar junto.',
     icon: Clock,
   },
   {
     code: '02',
-    badge: '02 • Fit Finder',
-    title: '02. Provador Virtual por Medidas (cm)',
+    badge: 'MEDIDAS REAIS',
+    title: 'Provador Virtual em Centímetros',
     description:
-      'Cruzamos busto, cintura e quadril da peça (medidos na fita métrica) com o seu perfil corporal.',
+      'Compare suas medidas de busto, cintura e quadril com as medidas reais da peça tiradas na fita métrica, sem depender só de P, M ou G.',
     icon: Ruler,
   },
   {
     code: '03',
-    badge: '03 • Frete Consolidado',
-    title: '03. Sacolinha de 30 Dias',
+    badge: 'FRETE ÚNICO',
+    title: 'Sacolinha de 30 Dias',
     description:
-      'Compre peças do mesmo brechó em dias diferentes e feche um único frete consolidado no final.',
+      'Vá juntando achados do mesmo brechó ao longo de até 30 dias e pague um frete só quando decidir fechar o envio.',
     icon: ShoppingBag,
   },
   {
     code: '04',
-    badge: '04 • Proteção Total',
-    title: '04. Custódia Segura (Escrow)',
+    badge: 'COMPRA SEGURA',
+    title: 'Pagamento Protegido',
     description:
-      'O valor pago fica protegido na plataforma e só é repassado ao vendedor após a entrega confirmada.',
+      'Seu dinheiro fica retido com segurança na plataforma e só é liberado para o brechó depois que você recebe a peça.',
     icon: ShieldCheck,
   },
 ];
@@ -46,8 +46,8 @@ export const SmartThriftFeatures: React.FC<SmartThriftFeaturesProps> = () => {
       
       {/* Título Centralizado */}
       <div className="text-center max-w-2xl mx-auto mb-10">
-        <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#33101C] bg-[#FDF0F2] border border-[#F8C3CD] px-4 py-1.5 rounded-full mb-3">
-          Como o ReVeste Transforma o Garimpo
+        <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#421927]/70 mb-2.5">
+          COMO FUNCIONA
         </span>
         <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#421927] tracking-tight leading-tight">
           Tecnologia feita para brechós e garimpeiros
@@ -55,33 +55,31 @@ export const SmartThriftFeatures: React.FC<SmartThriftFeaturesProps> = () => {
       </div>
 
       {/* Grid de 4 Cards Brancos */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
         {FEATURES.map((item) => {
           const IconComp = item.icon;
           return (
             <div
               key={item.code}
-              className="group bg-white rounded-3xl p-6 border border-[#E8DFD6] shadow-soft hover:shadow-card transition-all duration-300 flex flex-col justify-between relative overflow-hidden"
+              className="group h-full bg-white rounded-2xl p-6 sm:p-7 border border-[#E8DFD6] hover:border-[#F8C3CD] transition-colors duration-200 flex flex-col items-center text-center"
             >
-              <div>
-                {/* Badge superior em rosinha claro (#FDF0F2) */}
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#33101C] bg-[#FDF0F2] border border-[#F8C3CD] px-3 py-1 rounded-full mb-5">
-                  <span>{item.badge}</span>
-                </div>
-
-                {/* Ícone em bordô */}
-                <div className="w-12 h-12 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD6] flex items-center justify-center mb-4 group-hover:bg-[#FDF0F2] group-hover:border-[#F8C3CD] transition-colors">
-                  <IconComp className="w-6 h-6 text-[#421927]" />
-                </div>
-
-                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#421927] mb-2.5 leading-snug">
-                  {item.title}
-                </h3>
-
-                <p className="text-xs sm:text-sm text-[#6B555C] leading-relaxed font-medium">
-                  {item.description}
-                </p>
+              {/* Ícone em bordô */}
+              <div className="w-12 h-12 rounded-xl bg-[#FAF6F0] border border-[#E8DFD6] flex items-center justify-center mb-4 shrink-0 group-hover:bg-[#FDF0F2] group-hover:border-[#F8C3CD] transition-colors">
+                <IconComp className="w-6 h-6 text-[#421927]" />
               </div>
+
+              {/* Rótulo discreto em texto puro */}
+              <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#421927]/70 mb-2.5">
+                {item.badge}
+              </span>
+
+              <h3 className="font-serif text-lg sm:text-xl font-bold text-[#421927] leading-snug mb-3 sm:min-h-[3.5rem] sm:flex sm:items-center sm:justify-center">
+                {item.title}
+              </h3>
+
+              <p className="text-xs sm:text-sm text-[#6B555C] leading-relaxed font-medium max-w-[28ch] mx-auto">
+                {item.description}
+              </p>
             </div>
           );
         })}

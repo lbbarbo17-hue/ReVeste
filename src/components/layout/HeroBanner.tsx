@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface HeroBannerProps {
   isAuthenticated?: boolean;
@@ -13,7 +13,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   onExploreFeaturesClick,
 }) => {
   return (
-    <section className="relative bg-[#421927] text-[#FAF6F0] pt-10 sm:pt-14 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[#2D101A]">
+    <section className="relative bg-[#421927] text-[#FAF6F0] pt-10 sm:pt-14 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[#2D101A]">
       
       {/* Elementos Geométricos Editoriais de Fundo */}
       <div className="absolute -top-16 -right-16 pointer-events-none opacity-15 hidden md:block">
@@ -74,66 +74,46 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </button>
             </div>
 
-            {/* Micro-rodapé editorial discreto */}
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#FAF6F0]/75 font-semibold">
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#F8C3CD]" />
-                Curadoria 100% higienizada
-              </span>
-              <span>•</span>
-              <span>SKU único 1 de 1</span>
-              <span>•</span>
-              <span>Custódia Escrow segura</span>
-            </div>
+            {/* Linha final simples */}
+            <p className="pt-2 text-xs sm:text-sm text-[#FAF6F0]/80 font-medium">
+              Peças únicas • Medidas na fita • Compra protegida
+            </p>
 
           </div>
 
-          {/* Coluna Direita (5 cols): 2 Fotos Editoriais Vintage + 3 Micro-cards Flutuantes Translúcidos */}
-          <div className="lg:col-span-5 relative py-4">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              
-              {/* Grid assimétrico das 2 fotos editoriais */}
-              <div className="grid grid-cols-2 gap-4 items-center">
-                <div className="relative rounded-3xl overflow-hidden border-2 border-[#F8C3CD]/35 shadow-modal aspect-[3/4] bg-[#2D101A]">
-                  <img
-                    src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"
-                    alt="Curadoria de moda vintage ReVeste"
-                    className="w-full h-full object-cover object-center"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#2D101A]/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 bg-[#F8C3CD] text-[#33101C] text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">
-                    Peça Única • 90s
+          {/* Coluna Direita (5 cols): Card editorial limpo e sóbrio */}
+          <div className="lg:col-span-5">
+            <div className="bg-[#FAF6F0] text-[#261118] rounded-2xl border border-[#E8DFD6] p-7 sm:p-8 max-w-md lg:max-w-none mx-auto">
+              <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#421927]/70 mb-3">
+                CURADORIA REVESTE
+              </span>
+
+              <h2 className="font-serif text-2xl sm:text-[1.65rem] font-bold text-[#421927] leading-snug mb-3">
+                Alfaiataria e garimpos conferidos na fita métrica.
+              </h2>
+
+              <p className="text-sm text-[#6B555C] leading-relaxed font-medium mb-6">
+                Cada peça publicada traz tamanho real, estado de conservação e fotos da própria roupa, sem anúncios duplicados.
+              </p>
+
+              <div className="border-t border-[#E8DFD6] pt-5 grid grid-cols-2 gap-4">
+                <div>
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[#421927]/70">
+                    Provador em cm
+                  </span>
+                  <span className="block text-sm font-semibold text-[#421927] mt-1">
+                    Busto, cintura e quadril
                   </span>
                 </div>
-
-                <div className="relative rounded-3xl overflow-hidden border-2 border-[#FAF6F0]/25 shadow-modal aspect-[3/4] translate-y-6 bg-[#2D101A]">
-                  <img
-                    src="https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80"
-                    alt="Trench coat vintage em alfaiataria clássica"
-                    className="w-full h-full object-cover object-center"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#2D101A]/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 bg-[#FAF6F0] text-[#421927] text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">
-                    Alfaiataria Vintage
+                <div className="border-l border-[#E8DFD6] pl-4">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[#421927]/70">
+                    Sacolinha ativa
+                  </span>
+                  <span className="block text-sm font-semibold text-[#421927] mt-1">
+                    Até 30 dias por brechó
                   </span>
                 </div>
               </div>
-
-              {/* Micro-card Flutuante 1 */}
-              <div className="absolute -top-2 left-2 sm:-left-4 bg-[#2D101A]/85 backdrop-blur-md text-[#FAF6F0] border border-[#F8C3CD]/40 px-3.5 py-2 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-20">
-                <span>⏱️ Reserva segura: 14:59</span>
-              </div>
-
-              {/* Micro-card Flutuante 2 */}
-              <div className="absolute top-1/2 -right-2 sm:-right-5 -translate-y-1/2 bg-[#FAF6F0]/90 backdrop-blur-md text-[#261118] border border-[#E8DFD6] px-3.5 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-20 max-w-[230px]">
-                <span>📏 98% Caimento Ideal (Fit Finder)</span>
-              </div>
-
-              {/* Micro-card Flutuante 3 */}
-              <div className="absolute -bottom-3 left-6 sm:left-8 bg-[#2D4A3E]/90 backdrop-blur-md text-[#FAF6F0] border border-[#EAF0EC]/30 px-3.5 py-2 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-20">
-                <span>💧 Poupa 7.500L de água</span>
-              </div>
-
             </div>
           </div>
 
