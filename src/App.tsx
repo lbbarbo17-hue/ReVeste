@@ -14,6 +14,7 @@ import { Footer } from './components/layout/Footer';
 import { FilterSidebar } from './components/catalog/FilterSidebar';
 import { CatalogToolbar } from './components/catalog/CatalogToolbar';
 import { ProductGrid } from './components/catalog/ProductGrid';
+import { ActiveReservationBar } from './components/catalog/ActiveReservationBar';
 import { CartDrawer } from './components/modals/CartDrawer';
 import { FavoritesDrawer } from './components/modals/FavoritesDrawer';
 import { VirtualFittingModal } from './components/modals/VirtualFittingModal';
@@ -436,6 +437,7 @@ export default function App() {
           }}
           user={currentUser}
           cartCount={cartItems.length}
+          onOpenCart={() => setIsCartOpen(true)}
           favoritesCount={favorites.size}
           onOpenFavorites={() => setIsFavoritesOpen(true)}
           onBackToLanding={() => goToLanding(false)}
@@ -482,49 +484,39 @@ export default function App() {
         <>
           {activeModule === 'catalog' && (
             <div id="catalogo" className="flex-1 flex flex-col bg-[#FAF7F5]">
-              {/* Banner Bordô (Idêntico em estrutura ao Provador Virtual) */}
-              <section className="bg-[#4A1525] text-white w-full py-8">
-                <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              {/* Banner Bordô (100% idêntico em cores e tipografia ao Provador Virtual) */}
+              <section className="bg-[#421927] text-[#FAF6F0] py-8 sm:py-10 px-4 sm:px-6 lg:px-8 border-b border-[#2D101A]">
+                <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
                   <div>
-                    <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/70 font-medium">
-                      <button
-                        type="button"
-                        onClick={() => goToLanding(false)}
-                        className="hover:text-white transition-colors"
-                      >
-                        Início
-                      </button>
-                      <span>/</span>
-                      <span className="text-white">CATÁLOGO</span>
+                    <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#F8C3CD] mb-3 font-bold">
+                      <span>CATÁLOGO</span>
                       {filters.category !== 'all' && (
                         <>
                           <span>/</span>
-                          <span className="text-[#E8B4BC]">{currentCategoryLabel}</span>
+                          <span className="text-[#FAF6F0]">{currentCategoryLabel}</span>
                         </>
                       )}
                     </div>
 
-                    <h1 className="font-serif text-3xl text-white font-semibold mt-1">
+                    <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF6F0] tracking-tight">
                       Catálogo de Garimpos
                     </h1>
-                    <p className="text-sm text-white/80 mt-1.5 max-w-xl">
-                      Filtre por categoria, faixa de preço, tamanho, conservação e estilo. Todas as peças têm SKU único e medidas aferidas em cm.
+                    <p className="text-xs sm:text-sm text-[#FAF6F0]/80 font-medium mt-1.5 max-w-2xl">
+                      Peças únicas garimpadas com carinho, medidas reais em cm para não ter erro e reserva de 15 min na sua sacolinha.
                     </p>
                   </div>
 
-                  <div className="flex-shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setActiveModule('fitting')}
-                      className="inline-flex items-center gap-2 bg-[#F3D8DC] hover:bg-[#E8B4BC] text-[#4A1525] font-medium text-sm px-5 py-2.5 rounded-full transition-colors"
-                    >
-                      <span>Provador Virtual →</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveModule('fitting')}
+                    className="inline-flex items-center gap-2 bg-[#F8C3CD] hover:bg-[#F4A6B5] text-[#33101C] px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all shadow-xs self-start md:self-auto"
+                  >
+                    <span>Provador Virtual →</span>
+                  </button>
                 </div>
               </section>
 
-              <main className="flex-1 w-full max-w-none px-6 lg:px-10 py-8">
+              <main className="flex-1 w-full max-w-none px-6 lg:px-10 pt-8 pb-24">
                 <div className="flex flex-col lg:flex-row gap-6 w-full items-start">
                   {/* Sidebar Desktop */}
                   <div className="hidden lg:block w-[240px] shrink-0">
@@ -672,8 +664,7 @@ export default function App() {
             items={cartItems}
             onRemoveItem={handleRemoveFromCart}
             onCheckout={() => {
-              setIsCartOpen(false);
-              setActiveModule('bag');
+              setCartItems([]);
             }}
           />
 
@@ -717,6 +708,10 @@ export default function App() {
         userMeasurements={userMeasurements}
         onUpdateMeasurements={setUserMeasurements}
       />
+          <ActiveReservationBar
+            items={cartItems}
+            onOpenCart={() => setIsCartOpen(true)}
+          />
         </>
       )}
 
