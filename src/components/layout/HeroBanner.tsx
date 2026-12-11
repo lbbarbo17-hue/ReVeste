@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import revesteLogo from '../../assets/reveste-logo.png';
 
 interface HeroBannerProps {
   isAuthenticated?: boolean;
@@ -7,51 +8,88 @@ interface HeroBannerProps {
   onExploreFeaturesClick?: () => void;
 }
 
+const HERO_PILLARS = [
+  {
+    index: '01',
+    metric: 'em cm',
+    title: 'Medidas reais na fita métrica',
+    detail: 'Busto, cintura, quadril e comprimento conferidos em cada peça.',
+    floatClass: 'hero-float-1',
+  },
+  {
+    index: '02',
+    metric: '15 min',
+    title: 'Reserva segura',
+    detail: 'Tempo exclusivo para você decidir sem perder o garimpo.',
+    floatClass: 'hero-float-2',
+  },
+  {
+    index: '03',
+    metric: '30 dias',
+    title: 'Sacolinha flexível',
+    detail: 'Reúna achados aos poucos e aproveite um único envio.',
+    floatClass: 'hero-float-3',
+  },
+  {
+    index: '04',
+    metric: '100%',
+    title: 'Pagamento protegido',
+    detail: 'Seu dinheiro fica seguro até a peça chegar certinha até você.',
+    floatClass: 'hero-float-4',
+  },
+] as const;
+
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   isAuthenticated = false,
   onEnterSystemClick,
   onExploreFeaturesClick,
 }) => {
   return (
-    <section className="relative bg-[#421927] text-[#FAF6F0] pt-10 sm:pt-14 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[#2D101A]">
-      
-      {/* Elementos Geométricos Editoriais de Fundo */}
-      <div className="absolute -top-16 -right-16 pointer-events-none opacity-15 hidden md:block">
-        <svg width="420" height="420" viewBox="0 0 200 200" fill="none" stroke="currentColor" className="text-[#F8C3CD]">
-          <circle cx="100" cy="100" r="90" strokeWidth="1.2" />
-          <circle cx="100" cy="100" r="62" strokeWidth="1.2" strokeDasharray="5 5" />
-          <path d="M100 0 L100 200 M0 100 L200 100" strokeWidth="1" />
-        </svg>
+    <section className="relative bg-[#421927] text-[#FAF6F0] min-h-[78vh] flex items-center py-12 sm:py-16 lg:py-20 pl-4 pr-4 sm:pl-5 sm:pr-6 lg:pl-4 lg:pr-8 xl:pl-5 xl:pr-10 overflow-hidden border-b border-[#2D101A]">
+      {/* Aura editorial suave integrada ao fundo bordô */}
+      <div
+        aria-hidden="true"
+        className="hero-breathe absolute -top-24 right-[8%] w-[420px] h-[420px] rounded-full bg-[#F8C3CD]/[0.07] blur-3xl pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute -bottom-32 -left-20 w-[340px] h-[340px] rounded-full bg-[#2D101A]/70 blur-3xl pointer-events-none"
+      />
+
+      {/* Marca d'água suave da logo ReVeste no canto superior direito */}
+      <div
+        aria-hidden="true"
+        className="hero-float-2 absolute -top-8 -right-12 lg:-top-10 lg:-right-16 xl:-top-12 xl:-right-20 pointer-events-none select-none hidden md:block"
+      >
+        <img
+          src={revesteLogo}
+          alt=""
+          className="w-[340px] lg:w-[420px] xl:w-[480px] h-auto object-contain opacity-[0.14] brightness-110"
+        />
       </div>
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        
+      <div className="w-full max-w-[92rem] mx-auto relative z-10">
         {/* Layout em 2 Colunas Assimétricas */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          
-          {/* Coluna Esquerda (7 cols): Tag, Título Serifado, Resumo e CTAs */}
-          <div className="lg:col-span-7 space-y-6">
-            
-            {/* Tag superior em rosinha claro */}
-            <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.18em] bg-[#F8C3CD]/15 text-[#F8C3CD] border border-[#F8C3CD]/40 px-4 py-1.5 rounded-full font-bold">
-              <span>✦ MODA CIRCULAR &amp; GARIMPO INTELIGENTE</span>
-            </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-16 items-center">
+          {/* Coluna Esquerda (7 cols): Sobretítulo limpo, Título Serifado, Descrição direta e CTAs */}
+          <div className="lg:col-span-7 space-y-7 lg:-ml-1 xl:-ml-2 2xl:-ml-6">
+            {/* Texto simples sem pílula */}
+            <p className="text-[11px] sm:text-xs uppercase tracking-[0.24em] text-[#F8C3CD] font-semibold">
+              BRECHÓ DIGITAL DE PEÇAS ÚNICAS
+            </p>
 
             {/* Título serifado grande em creme #FAF6F0 */}
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.06] tracking-tight text-[#FAF6F0]">
-              Vista histórias, <br />
+            <h1 className="max-w-none lg:-mr-6 xl:-mr-10 font-serif text-[2.65rem] sm:text-5xl md:text-6xl lg:text-[4.5rem] xl:text-[5rem] font-bold leading-[1.03] tracking-tight text-[#FAF6F0]">
+              Garimpe peças únicas{' '}
               <span className="italic font-serif text-[#F8C3CD]">
-                preserve o futuro.
+                que vestem de verdade.
               </span>
             </h1>
 
-            {/* Resumo claro do que é o sistema */}
-            <p className="text-[#FAF6F0]/90 text-sm sm:text-base lg:text-lg leading-relaxed font-medium max-w-xl">
-              O <strong className="text-[#FAF6F0]">ReVeste</strong> é a plataforma de brechó digital para garimpo e venda de peças únicas (SKU 1 de 1) com{' '}
-              <strong className="text-[#F8C3CD] font-bold">medidas reais em cm</strong>,{' '}
-              <strong className="text-[#F8C3CD] font-bold">reserva segura de 15 min</strong>,{' '}
-              <strong className="text-[#F8C3CD] font-bold">sacolinha de 30 dias</strong> e{' '}
-              <strong className="text-[#F8C3CD] font-bold">custódia Escrow</strong>.
+            {/* Descrição direta e sem jargão */}
+            <p className="text-[#FAF6F0]/90 text-base sm:text-lg leading-relaxed font-normal max-w-xl">
+              Compre e desapegue roupas únicas com medidas reais na fita métrica,
+              15 minutos de reserva, sacolinha de até 30 dias e pagamento protegido.
             </p>
 
             {/* Dois botões: Entrar no Sistema + Conhecer Funcionalidades */}
@@ -73,72 +111,70 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <span>Conhecer Funcionalidades</span>
               </button>
             </div>
+          </div>
 
-            {/* Micro-rodapé editorial discreto */}
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#FAF6F0]/75 font-semibold">
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#F8C3CD]" />
-                Curadoria 100% higienizada
+          {/* Coluna Direita (5 cols): Composição editorial animada integrada ao fundo bordô */}
+          <div className="lg:col-span-5 relative pl-6 sm:pl-8">
+            {/* Linha vertical estilo fita métrica de alfaiataria */}
+            <div
+              aria-hidden="true"
+              className="absolute left-0 top-2 bottom-2 w-px bg-gradient-to-b from-transparent via-[#F8C3CD]/[0.45] to-transparent overflow-hidden"
+            >
+              <div className="hero-ruler-pulse w-full h-16 bg-gradient-to-b from-transparent via-[#F8C3CD] to-transparent" />
+            </div>
+
+            {/* Marcações sutis de cm ao longo do eixo vertical */}
+            <div
+              aria-hidden="true"
+              className="absolute left-0 top-6 bottom-6 w-2.5 flex flex-col justify-between pointer-events-none"
+            >
+              {Array.from({ length: 13 }).map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`block h-px ${
+                    idx % 3 === 0 ? 'w-2.5 bg-[#F8C3CD]/[0.55]' : 'w-1.5 bg-[#FAF6F0]/25'
+                  }`}
+                />
+              ))}
+            </div>
+
+            {/* Cabeçalho editorial aberto */}
+            <div className="flex items-center gap-3 pb-5 border-b border-[#FAF6F0]/15">
+              <span className="text-[11px] uppercase tracking-[0.22em] text-[#F8C3CD] font-semibold">
+                Curadoria na medida
               </span>
-              <span>•</span>
-              <span>SKU único 1 de 1</span>
-              <span>•</span>
-              <span>Custódia Escrow segura</span>
+              <span className="hero-line-sweep flex-1 h-px bg-gradient-to-r from-[#F8C3CD]/60 to-transparent" />
             </div>
 
-          </div>
+            {/* Lista tipográfica aberta dos 4 pilares do ReVeste */}
+            <div className="divide-y divide-[#FAF6F0]/[0.12]">
+              {HERO_PILLARS.map((pillar) => (
+                <div
+                  key={pillar.index}
+                  className={`${pillar.floatClass} py-4 sm:py-5 flex items-baseline justify-between gap-4`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-serif italic text-xs text-[#F8C3CD]/75">
+                        {pillar.index}
+                      </span>
+                      <h2 className="text-sm sm:text-base font-semibold text-[#FAF6F0] tracking-tight">
+                        {pillar.title}
+                      </h2>
+                    </div>
+                    <p className="text-xs sm:text-[13px] text-[#FAF6F0]/70 leading-relaxed pl-6">
+                      {pillar.detail}
+                    </p>
+                  </div>
 
-          {/* Coluna Direita (5 cols): 2 Fotos Editoriais Vintage + 3 Micro-cards Flutuantes Translúcidos */}
-          <div className="lg:col-span-5 relative py-4">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              
-              {/* Grid assimétrico das 2 fotos editoriais */}
-              <div className="grid grid-cols-2 gap-4 items-center">
-                <div className="relative rounded-3xl overflow-hidden border-2 border-[#F8C3CD]/35 shadow-modal aspect-[3/4] bg-[#2D101A]">
-                  <img
-                    src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"
-                    alt="Curadoria de moda vintage ReVeste"
-                    className="w-full h-full object-cover object-center"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#2D101A]/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 bg-[#F8C3CD] text-[#33101C] text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">
-                    Peça Única • 90s
+                  <span className="shrink-0 font-serif italic text-xl sm:text-2xl text-[#F8C3CD] tracking-tight">
+                    {pillar.metric}
                   </span>
                 </div>
-
-                <div className="relative rounded-3xl overflow-hidden border-2 border-[#FAF6F0]/25 shadow-modal aspect-[3/4] translate-y-6 bg-[#2D101A]">
-                  <img
-                    src="https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80"
-                    alt="Trench coat vintage em alfaiataria clássica"
-                    className="w-full h-full object-cover object-center"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#2D101A]/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 bg-[#FAF6F0] text-[#421927] text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">
-                    Alfaiataria Vintage
-                  </span>
-                </div>
-              </div>
-
-              {/* Micro-card Flutuante 1 */}
-              <div className="absolute -top-2 left-2 sm:-left-4 bg-[#2D101A]/85 backdrop-blur-md text-[#FAF6F0] border border-[#F8C3CD]/40 px-3.5 py-2 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-20">
-                <span>⏱️ Reserva segura: 14:59</span>
-              </div>
-
-              {/* Micro-card Flutuante 2 */}
-              <div className="absolute top-1/2 -right-2 sm:-right-5 -translate-y-1/2 bg-[#FAF6F0]/90 backdrop-blur-md text-[#261118] border border-[#E8DFD6] px-3.5 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-20 max-w-[230px]">
-                <span>📏 98% Caimento Ideal (Fit Finder)</span>
-              </div>
-
-              {/* Micro-card Flutuante 3 */}
-              <div className="absolute -bottom-3 left-6 sm:left-8 bg-[#2D4A3E]/90 backdrop-blur-md text-[#FAF6F0] border border-[#EAF0EC]/30 px-3.5 py-2 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-20">
-                <span>💧 Poupa 7.500L de água</span>
-              </div>
-
+              ))}
             </div>
           </div>
-
         </div>
-
       </div>
     </section>
   );

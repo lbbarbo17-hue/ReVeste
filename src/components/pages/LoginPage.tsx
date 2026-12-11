@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Sparkles,
   Mail,
   Lock,
   User,
@@ -10,6 +9,7 @@ import {
   ShoppingBag,
   Store,
 } from 'lucide-react';
+import revesteLogo from '../../assets/reveste-logo.png';
 
 export interface AuthUser {
   name: string;
@@ -71,8 +71,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
           {/* Cabeçalho */}
           <div className="text-center space-y-2 mb-6 pt-1">
-            <div className="w-12 h-12 rounded-2xl bg-[#FDF0F2] border border-[#F8C3CD] flex items-center justify-center mx-auto text-[#421927] shadow-xs">
-              <Sparkles className="w-6 h-6" />
+            <div className="w-14 h-14 rounded-2xl bg-[#421927] border border-[#2D101A] flex items-center justify-center mx-auto p-2 shadow-sm">
+              <img
+                src={revesteLogo}
+                alt="Logo ReVeste"
+                className="w-full h-full object-contain select-none"
+              />
             </div>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#421927]">
               {mode === 'login' ? 'Entrar no ReVeste' : 'Criar Conta ReVeste'}
