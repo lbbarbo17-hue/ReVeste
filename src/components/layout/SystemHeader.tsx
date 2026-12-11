@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Sparkles,
   ShoppingBag,
   Heart,
   LogOut,
@@ -8,6 +7,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { AuthUser } from '../pages/LoginPage';
+import { BrandLogo } from './BrandLogo';
 
 export type SystemModule = 'catalog' | 'fitting' | 'bag' | 'sell';
 
@@ -85,19 +85,9 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
         <button
           type="button"
           onClick={() => onSelectModule('catalog')}
-          className="flex items-center gap-3 group flex-shrink-0 text-left"
+          className="group flex-shrink-0 text-left"
         >
-          <div className="w-9 h-9 rounded-full bg-[#F8C3CD] flex items-center justify-center text-[#33101C] shadow-sm group-hover:bg-[#F4A6B5] transition-colors">
-            <Sparkles className="w-4 h-4 text-[#33101C]" />
-          </div>
-          <div>
-            <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#FAF6F0] block leading-none">
-              ReVeste
-            </span>
-            <span className="block text-[9px] uppercase tracking-widest text-[#F8C3CD] mt-0.5 font-bold">
-              Área do Sistema
-            </span>
-          </div>
+          <BrandLogo subtitle="Área do Sistema" />
         </button>
 
         {/* Navegação Interna entre os 4 Módulos */}

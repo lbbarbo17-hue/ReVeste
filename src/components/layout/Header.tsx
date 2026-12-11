@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sparkles, LogIn, ArrowRight } from 'lucide-react';
+import { LogIn, ArrowRight } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 export type LandingNavTarget = 'landing' | 'features' | 'login' | 'system';
 
@@ -29,31 +30,21 @@ export const Header: React.FC<HeaderProps> = ({
     }`;
 
   return (
-    <header className="w-full bg-[#4A1525] text-[#FAF7F5] border-b border-white/10 sticky top-0 z-40">
-      <div className="w-full max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-        {/* Esquerda: Logo circular rosé + ReVeste + BRECHÓ CURADO */}
+    <header className="w-full bg-[#421927] text-[#FAF6F0] border-b border-[#2D101A] sticky top-0 z-40">
+      <div className="w-full max-w-[92rem] mx-auto pl-4 pr-4 sm:pl-5 sm:pr-6 lg:pl-4 lg:pr-8 xl:pl-5 xl:pr-10 h-[4.5rem] flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
+        {/* Esquerda: Logo oficial ReVeste */}
         <a
           href="#inicio"
           onClick={(e) => handleClick(e, 'landing')}
-          className="flex items-center gap-3 group flex-shrink-0"
+          className="group flex-shrink-0 justify-self-start"
         >
-          <div className="w-8 h-8 rounded-full bg-[#F3D8DC] flex items-center justify-center text-[#4A1525] transition-transform group-hover:scale-105">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <div className="leading-none">
-            <span className="font-serif text-xl font-bold tracking-tight text-white block group-hover:text-[#F3D8DC] transition-colors">
-              ReVeste
-            </span>
-            <span className="block text-[10px] uppercase tracking-widest text-[#F8C3CD] -mt-1 font-bold">
-              Moda Circular Curada
-            </span>
-          </div>
+          <BrandLogo subtitle="Moda Circular Curada" />
         </a>
 
         {/* Links simples de navegação do fluxo: Início, Funcionalidades, Entrar */}
         <nav
           aria-label="Navegação da Landing Page"
-          className="hidden md:flex items-center gap-1 bg-[#2D101A]/60 p-1.5 rounded-full border border-[#FAF6F0]/15 backdrop-blur-sm"
+          className="hidden md:flex items-center gap-1 bg-[#2D101A]/60 p-1.5 rounded-full border border-[#FAF6F0]/15 backdrop-blur-sm justify-self-center"
         >
           <a
             href="#inicio"
@@ -79,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Botão destaque em Rosinha Claro: "Fazer Login" / "Acessar Sistema" */}
-        <div className="flex items-center gap-2.5 flex-shrink-0">
+        <div className="flex items-center gap-2.5 flex-shrink-0 justify-self-end">
           {isAuthenticated ? (
             <button
               type="button"
